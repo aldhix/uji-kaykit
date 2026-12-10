@@ -17,7 +17,7 @@ class TestGaleri(unittest.TestCase):
 
     def test_galeri_tanpa_jalan_dan_duduk(self):
         html = galeri.buat_html({}, {"jalan_depan.gif", "duduk_depan.gif"}, galeri.GERAKAN)
-        self.assertIn("berpikir · serong", html)
+        self.assertIn("berpikir · depan", html)
         self.assertNotIn("jalan", html)
         self.assertNotIn("duduk ·", html)
 

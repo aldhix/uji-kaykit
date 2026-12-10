@@ -1,4 +1,4 @@
-"""Pratinjau F00: 6 karakter (tanpa aksesori, baju biru, pose Idle_A) + meja kerja, kamera 52°."""
+"""Pratinjau F00: 6 karakter (tanpa aksesori, baju biru, pose Idle_A) + meja kerja, kamera 55°/45°."""
 import json
 import sys
 import time
@@ -28,7 +28,7 @@ def karakter(path: Path) -> None:
     klip = adegan.muat_klip(RIG)
     adegan.pasang_aksi(arm, klip["Idle_A"], 10)
     adegan.siapkan_render()
-    adegan.kamera_52(0, Vector((0, 0, 1.2)), 256, 256)
+    adegan.kamera_ortho(Vector((0, 0, 1.2)), 1024, 1280)
     adegan.render(OUT / "pratinjau" / f"{path.stem}.png")
 
 
@@ -43,9 +43,9 @@ def meja() -> None:
                 o.rotation_euler.z = math.radians(rot_z)
     adegan.siapkan_render()
     target = (0, 0.3, 0.6)
-    adegan.kamera_52(0, Vector(target), 512, 512)
+    adegan.kamera_ortho(Vector(target), 2048, 2048)
     adegan.render(OUT / "pratinjau" / "meja.png")
-    jx, jy = kamera.jangkar(target, (0, 0, 0), 512, 512)  # titik lantai di bawah pusat meja
+    jx, jy = kamera.jangkar(target, (0, 0, 0), 2048, 2048)  # titik lantai di bawah pusat meja
     (OUT / "pratinjau" / "meja.json").write_text(json.dumps({"jangkar": {"x": round(jx, 4), "y": round(jy, 4)}}))
 
 

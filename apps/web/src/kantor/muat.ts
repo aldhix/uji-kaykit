@@ -1,18 +1,18 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import { useEffect, useState } from 'react';
-import { ARAH, GERAKAN, type Arah, type Atlas, type Gerakan, type GerakanAtlas, type Perabot } from '../types/sprite';
+import { GERAKAN, type Atlas, type Gerakan, type Perabot } from '../types/sprite';
 import { bacaAtlas, bacaPerabot } from './atlas';
 
 const DASAR = '/sprites/';
 const DASAR_MAGE = `${DASAR}mage/`;
 
-/** Semua tekstur siap pakai: frame Mage per gerakan × arah, serta meja dan kursi per arah. */
+/** Semua tekstur siap pakai: frame Mage per gerakan, serta meja dan kursi. */
 export interface SpriteSiap {
   atlas: Atlas;
   perabot: Perabot;
-  frame: Record<Gerakan, Record<Arah, Texture[]>>;
-  meja: Record<Arah, Texture>;
-  kursi: Record<Arah, Texture>;
+  frame: Record<Gerakan, Texture[]>;
+  meja: Texture;
+  kursi: Texture;
 }
 
 export type StatusMuat = { tahap: 'memuat' } | { tahap: 'gagal' } | { tahap: 'siap'; sprite: SpriteSiap };
@@ -21,6 +21,14 @@ async function ambilJson(url: string): Promise<unknown> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return (await r.json()) as unknown;
+}
+
+/** Linear + mipmap: tidak bergerigi saat diperkecil (bukan pixel art). */
+async function muatTekstur(url: string): Promise<Texture> {
+  const t = await Assets.load<Texture>(url);
+  t.source.scaleMode = 'linear';
+  t.source.autoGenerateMipmaps = true;
+  return t;
 }
 
 function potongSheet(sheet: Texture, jumlah: number, w: number, h: number): Texture[] {
@@ -34,24 +42,19 @@ export async function muatSprite(): Promise<SpriteSiap> {
   if (!atlas || !perabot) throw new Error('atlas/perabot tidak valid');
 
   const tugas: Promise<void>[] = [];
-  const muatFrame = (g: GerakanAtlas) => {
-    const hasil = {} as Record<Arah, Texture[]>;
+  const frame = {} as Record<Gerakan, Texture[]>;
+  for (const nama of GERAKAN) {
+    const g = atlas.gerakan[nama];
     const { w, h } = g.ukuran_frame;
-    for (const a of ARAH) {
-      const info = g.arah[a];
-      tugas.push(Assets.load<Texture>(DASAR_MAGE + info.gambar).then((t) => void (hasil[a] = potongSheet(t, info.frame, w, h))));
-    }
-    return hasil;
-  };
-  const frame = {} as Record<Gerakan, Record<Arah, Texture[]>>;
-  for (const g of GERAKAN) frame[g] = muatFrame(atlas.gerakan[g]);
-  const meja = {} as Record<Arah, Texture>;
-  const kursi = {} as Record<Arah, Texture>;
-  for (const a of ARAH) {
-    tugas.push(Assets.load<Texture>(DASAR + perabot.meja[a].gambar).then((t) => void (meja[a] = t)));
-    tugas.push(Assets.load<Texture>(DASAR + perabot.kursi[a].gambar).then((t) => void (kursi[a] = t)));
+    const info = g.arah.depan;
+    tugas.push(muatTekstur(DASAR_MAGE + info.gambar).then((t) => void (frame[nama] = potongSheet(t, info.frame, w, h))));
   }
+  let meja: Texture | undefined;
+  let kursi: Texture | undefined;
+  tugas.push(muatTekstur(DASAR + perabot.meja.depan.gambar).then((t) => void (meja = t)));
+  tugas.push(muatTekstur(DASAR + perabot.kursi.depan.gambar).then((t) => void (kursi = t)));
   await Promise.all(tugas);
+  if (!meja || !kursi) throw new Error('tekstur perabot tidak termuat');
   return { atlas, perabot, frame, meja, kursi };
 }
 

@@ -1,4 +1,4 @@
-"""Render Mage: 5 gerakan di meja × depan/serong, + meja/kursi, sheet + atlas + GIF (F01–F03).
+"""Render Mage: 5 gerakan di meja (kamera 55°/45°, 4×), + meja/kursi, sheet + atlas + GIF (F01–F03).
 
 Pemakaian: apps/anim/run.sh gerbang [diam|mengetik|berpikir|angkat_tangan|selebrasi ...]  (tanpa argumen = semua)
 Pose buatan sendiri: anim/<gerakan>.json di atas Sit_Chair_Idle.
@@ -24,14 +24,17 @@ RIG = EKSTRAK / "KayKit_Character_Animations_1.1_SOURCE/Animations/gltf/Rig_Medi
 FURN = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/gltf"
 SPRITES = OUT / "sprites"
 ARAH = atlas.DERAJAT_ARAH
-ARAH_PERABOT = ("depan", "serong")
 N_FRAME = 8
 FPS_BLENDER = 24
-# Meja kerja: karakter di belakang meja (+Y) menghadap kamera; layar monitor menghadap kursi.
-MEJA = [("desk", (0, 0, 0), 0), ("monitor", (0, -0.3, 1.0), 180), ("keyboard", (0, 0.45, 1.0), 180),
+# Meja kerja dalam set (kursi di +Y, layar monitor menghadap kursi). Set diputar 180° (atlas.DERAJAT_ARAH).
+# Objek meja saja diputar 180° di tengahnya: sisi berlaci menghadap karakter dan kamera (owner, F03).
+MEJA = [("desk", (0, 0, 0), 180), ("monitor", (0, -0.3, 1.0), 180), ("keyboard", (0, 0.45, 1.0), 180),
         ("mouse", (-0.6, 0.45, 1.0), 180)]
 KURSI = [("chair_desk_B", (0, atlas.KURSI_Y, 0), 0)]
-TARGET_MEJA = (0, 0.4, 0.7)   # pusat bingkai 512 meja/kursi/Mage duduk
+# Pusat bingkai (koordinat dunia Blender, setelah set diputar). Jangkar semua sprite = lantai di pusat meja (0, 0, 0).
+TARGET_MEJA = (0, 0, 0.62)
+TARGET_DUDUK = (0, -0.62, 1.15)   # Mage duduk + kursi
+LANTAI = (0, 0, 0)
 
 
 class Set:
@@ -67,12 +70,11 @@ class Set:
     def lapisan(self, nama: str):
         return bpy.context.view_layer.layer_collection.children[nama]
 
-    def atur(self, arah_derajat: float, holdout: bool, tampil_mage: bool = True, sembunyi: tuple = ()) -> None:
+    def atur(self, arah_derajat: float, tampil_mage: bool = True, sembunyi: tuple = ()) -> None:
         self.akar.rotation_mode = "XYZ"
         self.akar.rotation_euler.z = math.radians(arah_derajat)
         for nama in self.koleksi:
             lc = self.lapisan(nama)
-            lc.holdout = holdout
             lc.exclude = nama in sembunyi
         for o in self.mage:
             o.hide_render = not tampil_mage
@@ -100,15 +102,40 @@ def tambah_rotasi(s: Set, delta: dict) -> None:
     bpy.context.view_layer.update()
 
 
-def render_frame(gerakan: str, arah: str, i: int) -> Path:
+def render_latar(s: Set, gerakan: str, arah: str) -> Path:
+    """Perabot saja (Mage disembunyikan), kamera bingkai Mage: acuan matte selisih, sekali per gerakan."""
+    s.atur(ARAH[arah], tampil_mage=False)
+    p = OUT / "frame" / f"{gerakan}_{arah}" / "latar.png"
+    adegan.render(p)
+    s.atur(ARAH[arah])
+    return p
+
+
+def render_frame(gerakan: str, arah: str, i: int, latar: Path) -> Path:
+    """Render penuh lalu buang piksel yang sama dengan latar (atlas.beda) → hanya bagian Mage yang terlihat."""
+    from PIL import Image, ImageChops, ImageFilter
     p = OUT / "frame" / f"{gerakan}_{arah}" / f"f{i:02d}.png"
     adegan.render(p)
+    penuh = Image.open(p).convert("RGBA")
+    selisih = ImageChops.difference(penuh, Image.open(latar).convert("RGBA")).split()
+    maks = functools.reduce(ImageChops.lighter, selisih)
+    topeng = maks.point(lambda v: 255 if v > atlas.AMBANG_BEDA else 0)
+    topeng = topeng.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))  # buang bintik derau ≤ 2 px
+    Image.composite(penuh, Image.new("RGBA", penuh.size), topeng).save(p)
     return p
+
+
+def cek_tepi(nama: str, gambar: list) -> None:
+    """Peringatan bila isi gambar menyentuh tepi bingkai (terpotong) → perbesar BINGKAI_* atau geser TARGET_*."""
+    for i, g in enumerate(gambar):
+        if atlas.menyentuh_tepi(g.getchannel("A").getbbox(), *g.size):
+            print(f"PERINGATAN {nama} frame {i}: terpotong di tepi bingkai {g.size}")
 
 
 def sheet_dan_gif(gerakan: str, arah: str, berkas: list[Path], fps: float) -> None:
     from PIL import Image  # Pillow di Python Blender (README apps/anim)
     gambar = [Image.open(f).convert("RGBA") for f in berkas]
+    cek_tepi(f"{gerakan}_{arah}", gambar)
     w, h = gambar[0].size
     lembar = Image.new("RGBA", (w * len(gambar), h))
     for g, pos in zip(gambar, atlas.kotak_frame(len(gambar), w, h)):
@@ -119,63 +146,71 @@ def sheet_dan_gif(gerakan: str, arah: str, berkas: list[Path], fps: float) -> No
     for g in gambar:
         b = Image.new("RGBA", g.size, (243, 244, 246, 255))
         b.alpha_composite(g)
+        b = b.resize((w // 4, h // 4), Image.Resampling.LANCZOS)  # GIF pratinjau galeri: ¼ ukuran sprite 4×
         latar.append(b.convert("P", palette=Image.Palette.ADAPTIVE))
     (OUT / "gif").mkdir(parents=True, exist_ok=True)
     latar[0].save(OUT / "gif" / f"{gerakan}_{arah}.gif", save_all=True, append_images=latar[1:],
                   duration=round(1000 / fps), loop=0, disposal=2)
 
 
-def siapkan_duduk(s: Set, arah: str) -> None:
-    s.atur(ARAH[arah], holdout=True)
-    s.arm.location = (0, atlas.MAGE_DUDUK_Y, 0)
-    adegan.kamera_52(0, Vector(TARGET_MEJA), 512, 512)
+def siapkan_duduk(s: Set, gerakan: str, arah: str) -> Path:
+    """Mage di kursi + kamera bingkai Mage; kembalikan render latar (perabot saja) untuk matte selisih."""
+    s.atur(ARAH[arah])
+    s.arm.location = (0, atlas.MAGE_DUDUK_Y, atlas.MAGE_ANGKAT_Z)
+    adegan.kamera_ortho(Vector(TARGET_DUDUK), *atlas.BINGKAI_MAGE)
+    return render_latar(s, gerakan, arah)
+
+
+def jangkar_duduk() -> tuple[float, float]:
+    return kamera.jangkar(TARGET_DUDUK, LANTAI, *atlas.BINGKAI_MAGE)
 
 
 def render_pose(gerakan: str, arah: str) -> dict:
     """Gerakan duduk buatan sendiri: anim/<gerakan>.json (rotasi tambahan di atas klip dasar)."""
     data = pose.baca_pose(json.loads((ANIM / "anim" / f"{gerakan}.json").read_text()))
     s = Set()
-    siapkan_duduk(s, arah)
-    s.arm.location.z = atlas.MAGE_ANGKAT_Z
+    latar = siapkan_duduk(s, gerakan, arah)
     aksi = s.klip[data["dasar"]]
     berkas = []
     for i in range(data["frame"]):
         pose_klip(s, aksi, aksi.frame_range[0] + 1)
         tambah_rotasi(s, pose.nilai_di(data, i))
-        berkas.append(render_frame(gerakan, arah, i))
+        berkas.append(render_frame(gerakan, arah, i, latar))
     sheet_dan_gif(gerakan, arah, berkas, data["fps"])
-    return {"fps": data["fps"], "jangkar": kamera.jangkar(TARGET_MEJA, (0, 0, 0), 512, 512), "frame": data["frame"]}
+    return {"fps": data["fps"], "jangkar": jangkar_duduk(), "frame": data["frame"]}
 
 
 def render_diam(arah: str) -> dict:
     """Duduk diam = klip bawaan Sit_Chair_Idle, berulang."""
     s = Set()
-    siapkan_duduk(s, arah)
-    s.arm.location.z = atlas.MAGE_ANGKAT_Z
+    latar = siapkan_duduk(s, "diam", arah)
     aksi = s.klip["Sit_Chair_Idle"]
     detik = (aksi.frame_range[1] - aksi.frame_range[0]) / FPS_BLENDER
-    n = min(round(detik * 8), atlas.LEBAR_SHEET_MAX // 512)  # sheet ≤ 4096 px (batas tekstur WebGL HP)
+    n = min(round(detik * 8), atlas.LEBAR_SHEET_MAX // atlas.BINGKAI_MAGE[0])  # sheet ≤ LEBAR_SHEET_MAX
     berkas = []
     for i, f in enumerate(frame_klip(aksi, n)):
         pose_klip(s, aksi, f)
-        berkas.append(render_frame("diam", arah, i))
+        berkas.append(render_frame("diam", arah, i, latar))
     fps = round(n / detik, 1)
     sheet_dan_gif("diam", arah, berkas, fps)
-    return {"fps": fps, "jangkar": kamera.jangkar(TARGET_MEJA, (0, 0, 0), 512, 512), "frame": n}
+    return {"fps": fps, "jangkar": jangkar_duduk(), "frame": n}
 
 
 def render_perabot() -> None:
+    """Meja (bingkai besar) dan kursi (bingkai sama dengan Mage duduk), tanpa Mage."""
+    from PIL import Image
     s = Set()
-    adegan.kamera_52(0, Vector(TARGET_MEJA), 512, 512)
-    jangkar = kamera.jangkar(TARGET_MEJA, (0, 0, 0), 512, 512)
     isi = {"meja": {}, "kursi": {}}
-    for arah in ARAH_PERABOT:
-        derajat = ARAH[arah]
-        for nama, sembunyi in (("meja", ("Kursi",)), ("kursi", ("Meja",))):
-            s.atur(derajat, holdout=False, tampil_mage=False, sembunyi=sembunyi)
-            adegan.render(SPRITES / f"{nama}_{arah}.png")
-            isi[nama][arah] = {"gambar": f"{nama}_{arah}.png",
-                               "jangkar": {"x": round(jangkar[0], 4), "y": round(jangkar[1], 4)}}
+    bingkai = {"meja": (TARGET_MEJA, atlas.BINGKAI_MEJA, ("Kursi",)), "kursi": (TARGET_DUDUK, atlas.BINGKAI_MAGE, ("Meja",))}
+    for arah, derajat in ARAH.items():
+        for nama, (target, ukuran, sembunyi) in bingkai.items():
+            s.atur(derajat, tampil_mage=False, sembunyi=sembunyi)
+            adegan.kamera_ortho(Vector(target), *ukuran)
+            p = SPRITES / f"{nama}_{arah}.png"
+            adegan.render(p)
+            cek_tepi(p.stem, [Image.open(p).convert("RGBA")])
+            jx, jy = kamera.jangkar(target, LANTAI, *ukuran)
+            isi[nama][arah] = {"gambar": p.name, "jangkar": {"x": round(jx, 4), "y": round(jy, 4)}}
     (SPRITES / "perabot.json").write_text(json.dumps(isi, indent=1))
 
 
@@ -202,7 +237,8 @@ for g in GERAKAN:
     for arah in atlas.arah_gerakan(g):
         hasil = RENDER[g](arah)
         isi_arah[arah] = atlas.entri_arah(g, arah, hasil.get("frame", N_FRAME), hasil["jangkar"])
-    isi = {"fps": hasil["fps"], "ulang": True, "ukuran_frame": {"w": 512, "h": 512}, "arah": isi_arah}
+    w, h = atlas.BINGKAI_MAGE
+    isi = {"fps": hasil["fps"], "ulang": True, "ukuran_frame": {"w": w, "h": h}, "arah": isi_arah}
     lama = json.loads(p_atlas.read_text()) if p_atlas.exists() else None
     p_atlas.write_text(json.dumps(atlas.gabung(lama, g, isi), indent=1))
     catat_waktu(g, time.time() - t, True)

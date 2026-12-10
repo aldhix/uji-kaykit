@@ -22,23 +22,55 @@ class TestAtlas(unittest.TestCase):
         baru = atlas.gabung(lama, "mengetik", {"fps": 10})
         self.assertEqual(baru["gerakan"], {"diam": {"fps": 2}, "mengetik": {"fps": 10}})
 
+    def test_gabung_memperbarui_px_per_petak_lama(self):
+        baru = atlas.gabung({"px_per_petak": 128, "gerakan": {}}, "diam", {"fps": 2})
+        self.assertEqual(baru["px_per_petak"], 512)
+
     def test_gabung_dari_kosong(self):
         baru = atlas.gabung(None, "diam", {"fps": 10})
-        self.assertEqual(baru, {"px_per_petak": 128, "gerakan": {"diam": {"fps": 10}}})
+        self.assertEqual(baru, {"px_per_petak": 512, "gerakan": {"diam": {"fps": 10}}})
 
 
 class TestArahGerakan(unittest.TestCase):
-    def test_semua_gerakan_dua_arah(self):
+    def test_semua_gerakan_satu_arah(self):
         for g in atlas.GERAKAN:
-            self.assertEqual(atlas.arah_gerakan(g), ["depan", "serong"])
+            self.assertEqual(atlas.arah_gerakan(g), ["depan"])
 
-    def test_derajat_arah(self):
-        self.assertEqual(atlas.DERAJAT_ARAH, {"depan": 0, "serong": 40})
+    def test_set_diputar_180_monitor_ke_kamera(self):
+        self.assertEqual(atlas.DERAJAT_ARAH, {"depan": 180})
 
     def test_lima_gerakan_di_meja(self):
         self.assertEqual(atlas.GERAKAN, ["diam", "mengetik", "berpikir", "angkat_tangan", "selebrasi"])
 
 
-class TestBatasSheet(unittest.TestCase):
-    def test_sheet_512_maks_8_frame(self):
-        self.assertEqual(atlas.LEBAR_SHEET_MAX // 512, 8)
+class TestBingkai(unittest.TestCase):
+    def test_sheet_mage_maks_8_frame(self):
+        self.assertEqual(atlas.LEBAR_SHEET_MAX, 8192)
+        self.assertEqual(atlas.LEBAR_SHEET_MAX // atlas.BINGKAI_MAGE[0], 8)
+
+    def test_bingkai_4x(self):
+        self.assertEqual(atlas.BINGKAI_MAGE, (1024, 1536))
+        self.assertEqual(atlas.BINGKAI_MEJA, (2048, 1792))
+
+    def test_menyentuh_tepi(self):
+        self.assertFalse(atlas.menyentuh_tepi((10, 10, 1014, 1270), 1024, 1280))
+        self.assertTrue(atlas.menyentuh_tepi((0, 10, 500, 600), 1024, 1280))
+        self.assertTrue(atlas.menyentuh_tepi((10, 10, 1024, 600), 1024, 1280))
+        self.assertTrue(atlas.menyentuh_tepi((10, 10, 500, 1280), 1024, 1280))
+        self.assertFalse(atlas.menyentuh_tepi(None, 1024, 1280))  # gambar kosong
+
+
+class TestMatteSelisih(unittest.TestCase):
+    """Sprite Mage = piksel adegan penuh yang beda dari render perabot saja (Workbench tanpa holdout)."""
+
+    def test_piksel_sama_dibuang(self):
+        self.assertFalse(atlas.beda((120, 80, 60, 255), (120, 80, 60, 255)))
+
+    def test_beda_kecil_di_bawah_ambang_dibuang(self):
+        self.assertFalse(atlas.beda((120, 80, 60, 255), (120 + atlas.AMBANG_BEDA, 80, 60, 255)))
+
+    def test_mage_di_depan_meja_dipakai(self):
+        self.assertTrue(atlas.beda((37, 99, 235, 255), (120, 80, 60, 255)))
+
+    def test_mage_di_latar_kosong_dipakai(self):
+        self.assertTrue(atlas.beda((37, 99, 235, 128), (0, 0, 0, 0)))

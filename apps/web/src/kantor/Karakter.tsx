@@ -29,5 +29,5 @@ export function Karakter({ frame, fps, jangkar, skala, x, y, zIndex }: Props) {
     return () => s.stop();
   }, [frame, fps]);
 
-  return <pixiAnimatedSprite ref={spriteRef} textures={frame} anchor={jangkar} x={x} y={y} zIndex={zIndex} scale={skala} roundPixels />;
+  return <pixiAnimatedSprite ref={spriteRef} textures={frame} anchor={jangkar} x={x} y={y} zIndex={zIndex} scale={skala} />;
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GERAKAN } from '../types/sprite';
 import { LABEL_STATUS, PERINTAH_AWAL, STATUS_AWAL, pilih } from './alur';
-import { urutanZ } from './tata';
 
 describe('alur Mage', () => {
   it('status awal = diam (sudah duduk), label "Duduk diam"', () => {
@@ -14,12 +13,6 @@ describe('alur Mage', () => {
     const akhir = (['mengetik', 'berpikir', 'selebrasi', 'angkat_tangan'] as const).reduce(pilih, PERINTAH_AWAL);
     expect(akhir.gerakan).toBe('angkat_tangan');
     expect(pilih(akhir, 'angkat_tangan').nomor).toBe(akhir.nomor + 1);
-  });
-
-  it('lapisan: kursi < meja < Mage', () => {
-    const z = urutanZ();
-    expect(z.kursi).toBeLessThan(z.meja);
-    expect(z.meja).toBeLessThan(z.mage);
   });
 
   it('label status sesuai tabel plan, satu per gerakan', () => {

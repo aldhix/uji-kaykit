@@ -26,11 +26,11 @@ function ubah(asli: unknown, jalur: string, nilai?: unknown): unknown {
 const LIMA = ['angkat_tangan', 'berpikir', 'diam', 'mengetik', 'selebrasi'];
 
 describe('bacaAtlas', () => {
-  it('data valid → objek atlas (5 gerakan, masing-masing 2 arah)', () => {
+  it('data valid → objek atlas (5 gerakan, hanya arah depan)', () => {
     const a = bacaAtlas(salin(ATLAS_CONTOH));
     expect(a).toEqual(ATLAS_CONTOH);
     expect(Object.keys(a?.gerakan ?? {}).sort()).toEqual(LIMA);
-    expect(Object.keys(a?.gerakan.diam.arah ?? {}).sort()).toEqual(['depan', 'serong']);
+    expect(Object.keys(a?.gerakan.diam.arah ?? {}).sort()).toEqual(['depan']);
   });
   it('bukan objek / null → null', () => {
     expect(bacaAtlas(null)).toBeNull();
@@ -40,15 +40,15 @@ describe('bacaAtlas', () => {
   it('salah satu dari 5 gerakan hilang → null', () => {
     for (const g of LIMA) expect(bacaAtlas(ubah(ATLAS_CONTOH, `gerakan.${g}`)), g).toBeNull();
   });
-  it('arah depan/serong hilang atau field kurang → null', () => {
-    for (const j of ['gerakan.diam.arah.depan', 'gerakan.berpikir.arah.serong', 'gerakan.mengetik.ukuran_frame', 'gerakan.diam.arah.depan.gambar', 'px_per_petak']) {
+  it('arah depan hilang atau field kurang → null', () => {
+    for (const j of ['gerakan.diam.arah.depan', 'gerakan.mengetik.ukuran_frame', 'gerakan.diam.arah.depan.gambar', 'px_per_petak']) {
       expect(bacaAtlas(ubah(ATLAS_CONTOH, j)), j).toBeNull();
     }
   });
   it('angka tidak valid → null', () => {
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.diam.fps', 0))).toBeNull();
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.mengetik.arah.depan.frame', '8'))).toBeNull();
-    expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.diam.arah.serong.jangkar.y', 1.5))).toBeNull();
+    expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.diam.arah.depan.jangkar.y', 1.5))).toBeNull();
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'px_per_petak', -1))).toBeNull();
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.diam.ukuran_frame.w', 0))).toBeNull();
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.diam.arah.depan.frame', 2.5))).toBeNull();
@@ -64,7 +64,7 @@ describe('bacaPerabot', () => {
     expect(bacaPerabot(salin(PERABOT_CONTOH))).toEqual(PERABOT_CONTOH);
   });
   it('field kurang → null', () => {
-    for (const j of ['meja', 'kursi', 'meja.serong', 'kursi.depan.gambar']) {
+    for (const j of ['meja', 'kursi', 'meja.depan', 'kursi.depan.gambar']) {
       expect(bacaPerabot(ubah(PERABOT_CONTOH, j)), j).toBeNull();
     }
     expect(bacaPerabot(null)).toBeNull();

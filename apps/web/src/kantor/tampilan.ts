@@ -1,4 +1,4 @@
-// Hitungan tampilan murni: zoom dan skala otomatis agar kantor muat layar HP.
+// Hitungan tampilan murni: zoom dan skala otomatis agar isi muat layar desktop.
 export const ZOOM_MIN = 0.5;
 export const ZOOM_MAX = 2;
 export const ZOOM_LANGKAH = 0.25;
@@ -37,9 +37,14 @@ export function gabung(kotak: Kotak[]): Kotak {
   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
 }
 
-/** Skala otomatis (≤ 1): mengecil bila isi kantor lebih besar dari layar; tidak pernah membesar. */
-export function skalaMuat(layar: { lebar: number; tinggi: number }, isi: Kotak, tepi = 12): number {
+/** Arah langkah zoom dari roda mouse: roda ke atas (deltaY < 0) = perbesar, ke bawah = perkecil; 0 = tidak ada. */
+export function arahRoda(deltaY: number): 1 | -1 | 0 {
+  return deltaY < 0 ? 1 : deltaY > 0 ? -1 : 0;
+}
+
+/** Skala otomatis (≤ 1): bingkai isi memenuhi ±`bagian` kanvas (bingkai punya tepi kosong → isi terlihat ±80%); tidak pernah membesar dari 1. */
+export function skalaMuat(layar: { lebar: number; tinggi: number }, isi: Kotak, bagian = 0.92): number {
   if (isi.w <= 0 || isi.h <= 0 || layar.lebar <= 0 || layar.tinggi <= 0) return 1;
-  const s = Math.min((layar.lebar - 2 * tepi) / isi.w, (layar.tinggi - 2 * tepi) / isi.h);
-  return Math.min(1, Math.max(0.1, s));
+  const s = Math.min((layar.lebar * bagian) / isi.w, (layar.tinggi * bagian) / isi.h);
+  return Math.min(1, Math.max(0.05, s));
 }

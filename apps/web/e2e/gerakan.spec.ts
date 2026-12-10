@@ -33,15 +33,23 @@ test('tiap tombol Di kursi: label berganti, aria-pressed pindah, tanpa error kon
     await kelompok.getByRole('button', { name: tombol, exact: true }).click();
     await expect(status).toHaveText(label);
     await expect(kelompok.getByRole('button', { name: tombol, exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.tombol[aria-pressed="true"]').filter({ hasNotText: /Depan|Serong/ })).toHaveCount(1);
+    await expect(page.locator('.tombol[aria-pressed="true"]')).toHaveCount(1);
   }
   await page.screenshot({ path: `e2e-screenshots/gerakan-${info.project.name}.png` });
   expect(galat).toEqual([]);
 });
 
-test('atlas tanpa selebrasi: pesan gagal, tombol gerakan nonaktif', async ({ page }) => {
-  await mockSprite(page, { tanpaGerakan: 'selebrasi' });
+test('atlas gagal (404) atau tanpa selebrasi: pesan gagal, tombol gerakan nonaktif', async ({ page }) => {
+  const kesalahanHalaman: string[] = [];
+  page.on('pageerror', (e) => kesalahanHalaman.push(e.message));
+  const gagal = 'Sprite karakter gagal dimuat. Muat ulang halaman.';
+  await mockSprite(page, { atlasGagal: true });
   await page.goto('/');
-  await expect(page.getByRole('alert')).toHaveText('Sprite karakter gagal dimuat. Muat ulang halaman.');
+  await expect(page.getByRole('alert')).toHaveText(gagal);
+  await page.unrouteAll();
+  await mockSprite(page, { tanpaGerakan: 'selebrasi' });
+  await page.reload();
+  await expect(page.getByRole('alert')).toHaveText(gagal);
   await expect(page.getByRole('button', { name: 'Selebrasi' })).toBeDisabled();
+  expect(kesalahanHalaman).toEqual([]);
 });
