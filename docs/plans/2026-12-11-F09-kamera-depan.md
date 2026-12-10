@@ -1,11 +1,11 @@
 # F09 Kamera depan/belakang — plan
 
 Estimasi: Claude ±45 menit · Anda ±10 menit · kuota sedang · jalur fitur
-Tampilan dulu: tidak · Keputusan owner (2026-12-11, "sudah cukup seperti yang sekarang"): tiru spike `out/spike-depan` apa adanya: halaman dibuka dari **depan**, **satu tombol bergantian** "Kamera: Depan" ↔ "Kamera: Belakang" (teks = arah sekarang), ganti kamera **langsung** (tanpa putaran). Branch dari `fix/hapus-pixijs` (belum di staging; promosikan berurutan).
+Tampilan dulu: tidak · Keputusan owner (2026-12-11, "sudah cukup seperti yang sekarang"): tiru spike `out/spike-depan` apa adanya: halaman dibuka dari **depan**, **satu tombol bergantian** "Kamera: Depan" ↔ "Kamera: Belakang" (teks = arah sekarang), ganti kamera **langsung** (tanpa putaran). **Revisi owner (2026-12-11, saat F10): halaman dibuka dari belakang** (`KAMERA_AWAL = 'belakang'`), tombol tetap. Branch dari `fix/hapus-pixijs` (belum di staging; promosikan berurutan).
 
 ## Kriteria terima
-- ☐ Halaman dibuka dari depan: wajah Mage terlihat, monitor membelakangi kamera, wajah tidak terpotong di atas layar.
-- ☐ Tombol "Kamera: Depan" di panel (sebelah zoom); klik → kamera belakang (sama dengan F04), teks jadi "Kamera: Belakang"; klik lagi → depan.
+- ☐ Halaman dibuka dari belakang (sama dengan F04); dari depan wajah Mage terlihat, tidak terpotong di atas layar.
+- ☐ Tombol "Kamera: Belakang" di panel (sebelah zoom); klik → kamera depan, teks jadi "Kamera: Depan"; klik lagi → belakang.
 - ☐ Ganti kamera tidak mengubah zoom dan gerakan yang sedang jalan; cahaya ikut sisi kamera (wajah/punggung terang, bayangan tetap ada).
 - ☐ Saat memuat/gagal, tombol kamera nonaktif (sama dengan tombol gerakan).
 
