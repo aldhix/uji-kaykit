@@ -23,8 +23,7 @@ export default defineConfig({
     trace: 'off',
   },
   projects: [
-    // HP dulu (docs/kit/DESAIN.md): lebar 390 px, layar sentuh
-    { name: 'hp', use: { browserName: 'chromium', launchOptions: { args: ARGS_WEBGL }, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    // Hanya desktop/laptop (KEPUTUSAN: pengecualian "HP dulu")
     { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions: { args: ARGS_WEBGL }, viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
