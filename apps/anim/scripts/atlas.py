@@ -61,5 +61,6 @@ def beda(penuh: tuple, latar: tuple) -> bool:
     return max(abs(a - b) for a, b in zip(penuh, latar)) > AMBANG_BEDA
 
 
-# Tema tekstur alternatif Furniture Bits Extra (Assets/textures/), dibandingkan di galeri; menunggu pilihan owner.
+# Tema tekstur alternatif Furniture Bits Extra (Assets/textures/), dibandingkan di galeri.
 TEMA = {"cerah": "furniturebits_texture_alt_A.png", "pastel": "furniturebits_texture_alt_B.png"}
+TEMA_PILIHAN = "pastel"  # pilihan owner (F03, 2026-12-11): meja pink, kursi pucat

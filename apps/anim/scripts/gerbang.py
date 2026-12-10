@@ -22,6 +22,7 @@ GERAKAN = [g for g in sys.argv[sys.argv.index("--") + 3:]] or atlas.GERAKAN
 MAGE = EKSTRAK / "KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb"
 RIG = EKSTRAK / "KayKit_Character_Animations_1.1_SOURCE/Animations/gltf/Rig_Medium"
 FURN = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/gltf"
+TEKSTUR = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/textures" / atlas.TEMA[atlas.TEMA_PILIHAN]
 SPRITES = OUT / "sprites"
 ARAH = atlas.DERAJAT_ARAH
 N_FRAME = 8
@@ -60,6 +61,9 @@ class Set:
                         o.rotation_mode = "XYZ"  # impor glTF memakai quaternion; euler diabaikan tanpa ini
                         o.rotation_euler.z = math.radians(rz)
                         o.parent = self.akar
+        perabot = [o for kol in self.koleksi.values() for o in kol.objects]
+        if adegan.ganti_tekstur(perabot, TEKSTUR) == 0:
+            print(f"PERINGATAN tekstur tema {atlas.TEMA_PILIHAN} tidak terpasang")
         self.mage = adegan.lepas_aksesori(adegan.impor(MAGE))
         adegan.warnai_baju(self.mage)
         self.arm = next(o for o in self.mage if o.type == "ARMATURE")

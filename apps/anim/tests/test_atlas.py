@@ -74,3 +74,9 @@ class TestMatteSelisih(unittest.TestCase):
 
     def test_mage_di_latar_kosong_dipakai(self):
         self.assertTrue(atlas.beda((37, 99, 235, 128), (0, 0, 0, 0)))
+
+
+class TestTema(unittest.TestCase):
+    def test_tema_pilihan_owner_pastel(self):
+        self.assertEqual(atlas.TEMA_PILIHAN, "pastel")
+        self.assertEqual(atlas.TEMA[atlas.TEMA_PILIHAN], "furniturebits_texture_alt_B.png")

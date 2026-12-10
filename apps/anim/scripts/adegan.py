@@ -55,6 +55,20 @@ def warnai_baju(objek: list, hex_warna: str = BIRU_MANAJER) -> None:
             o.data.materials.append(mat)
 
 
+def ganti_tekstur(objek: list, gambar: Path) -> int:
+    """Ganti tekstur gambar di material objek (tekstur glTF tertanam, jadi node diganti, bukan path file)."""
+    baru = bpy.data.images.load(str(gambar), check_existing=True)
+    jumlah = 0
+    for o in objek:
+        for sl in o.material_slots:
+            if sl.material and sl.material.use_nodes:
+                for n in sl.material.node_tree.nodes:
+                    if n.type == "TEX_IMAGE" and n.image and n.image != baru:
+                        n.image = baru
+                        jumlah += 1
+    return jumlah
+
+
 def muat_klip(glb_animasi: Path) -> dict:
     """Impor klip dari .glb Character Animations (sudah dipanggang ke 23 tulang), buang objek rig-nya.
 

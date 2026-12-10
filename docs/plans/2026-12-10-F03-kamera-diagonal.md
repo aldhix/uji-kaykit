@@ -1,7 +1,7 @@
 # F03 Kamera diagonal — plan
 
 Estimasi: Claude ±120 menit · Anda ±15 menit · kuota berat · jalur fitur
-Tampilan dulu: tidak · Keputusan owner (2026-12-10, `setuju` AUDIT-2026-12-10): kamera X 55°/Z 45° · baris F03 · hapus Depan/Serong · sprite besar · revisi: 1 meja penuh layar, monitor ke kamera, Mage membelakangi kamera · fokus 5 gerakan di meja (tanpa jalan/duduk)
+Tampilan dulu: tidak · Keputusan owner (2026-12-10, `setuju` AUDIT-2026-12-10): kamera X 55°/Z 45° · baris F03 · hapus Depan/Serong · sprite besar · revisi: 1 meja penuh layar, monitor ke kamera, Mage membelakangi kamera · fokus 5 gerakan di meja (tanpa jalan/duduk) · tema tekstur **pastel** (`furniturebits_texture_alt_B.png`, owner 2026-12-11; `atlas.TEMA_PILIHAN`)
 
 ## Kriteria terima
 - ☐ `run.sh gerbang` merender ulang semua sprite F01 + F02 dengan kamera X 55°/Z 45°, 512 px per petak (4×), frame dipotong rapat di sekitar Mage, sheet ≤ 8192 px; galeri + GIF ikut diperbarui.
