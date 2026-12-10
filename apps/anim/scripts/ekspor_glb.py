@@ -11,7 +11,7 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import glb, pose, set_kantor  # noqa: E402
+from scripts import glb, pose, set_kantor, ukur  # noqa: E402
 
 KELUAR = set_kantor.ANIM.parents[1] / "apps/web/public/model/kantor.glb"
 
@@ -41,6 +41,21 @@ def panggang(s: set_kantor.Set, dasar, nama: str):
     return aksi
 
 
+def periksa(s: set_kantor.Set, aksi: dict) -> None:
+    """Tangan Mengetik pas di keyboard + kepala tidak menutupi monitor; gagal sebelum glb lama ditimpa."""
+    monitor = [p["nama"] for p in s.layout["props"] if p["model"] == "monitor"]
+    tangan = ukur.ukur_tangan(s, aksi["mengetik"])
+    tutup = ukur.ukur_tutup(s, list(aksi.values()), monitor)
+    print(f"UKUR tangan ke keyboard {tangan:.3f} (batas {ukur.BATAS_TANGAN}); "
+          + ", ".join(f"{m} tertutup {v:.0f}%" for m, v in tutup.items()) + f" (batas {ukur.BATAS_TUTUP:.0f}%)")
+    masalah = []
+    if tangan > ukur.BATAS_TANGAN:
+        masalah.append("tangan Mengetik tidak pas di keyboard (geser keyboard/kursi di desk-layout.json)")
+    masalah += [f"{m} tertutup kepala {v:.0f}%" for m, v in tutup.items() if v > ukur.BATAS_TUTUP]
+    if masalah:
+        raise SystemExit("EKSPOR GAGAL: " + "; ".join(masalah))
+
+
 def main() -> None:
     bpy.context.scene.render.fps = glb.FPS
     s = set_kantor.Set()
@@ -54,6 +69,7 @@ def main() -> None:
             bpy.data.actions.remove(a)
     for a in aksi.values():
         a.use_fake_user = True
+    periksa(s, aksi)
     s.arm.animation_data.action = diam
     for o in bpy.data.objects:
         o.hide_render = False

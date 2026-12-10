@@ -1,0 +1,17 @@
+{
+  "_catatan": "Posisi [x, y, z] dalam petak Blender, pusat meja di 0,0; kursi di +Y; z atas; putar = derajat sumbu tegak. Kiri/kanan = dari sudut pandang Mage (Mage menghadap -Y): kiri Mage = +X. Ubah angka lalu: apps/anim/run.sh ekspor",
+  "tema": "pastel",
+  "meja": {"model": "desk_large", "posisi": [0, 0, 0], "putar": 180},
+  "kursi": {"model": "chair_desk_B", "posisi": [0.6, 0.85, 0], "putar": 0},
+  "props": [
+    {"nama": "monitor_kiri", "model": "monitor", "posisi": [0.8, -0.6, 1.0], "putar": 180},
+    {"nama": "monitor_kanan", "model": "monitor", "posisi": [-0.8, -0.6, 1.0], "putar": 180},
+    {"nama": "alas_mouse", "model": "mousepad_large_B", "posisi": [0.45, 0.4, 1.0], "putar": 180},
+    {"nama": "keyboard", "model": "keyboard", "posisi": [0.6, 0.45, 1.02], "putar": 180},
+    {"nama": "mouse", "model": "mouse", "posisi": [0.0, 0.45, 1.02], "putar": 180},
+    {"nama": "cangkir", "model": "mug_A", "posisi": [1.25, 0.35, 1.0], "putar": 200},
+    {"nama": "kaktus", "model": "cactus_small_A", "posisi": [1.72, -0.1, 1.0], "putar": 0},
+    {"nama": "stik_game", "model": "gameconsole_handheld", "posisi": [-1.2, 0.3, 1.0], "putar": 180},
+    {"nama": "lampu", "model": "lamp_desk", "posisi": [-1.7, -0.45, 1.0], "putar": 150}
+  ]
+}
