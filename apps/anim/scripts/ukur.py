@@ -4,6 +4,7 @@ import math
 
 import bpy
 from mathutils import Euler, Vector
+from mathutils.bvhtree import BVHTree
 
 from scripts import kamera, layout
 
@@ -49,7 +50,7 @@ def _titik_karakter(s, kata: tuple = ()) -> list[Vector]:
             hasil += [ev.matrix_world @ v.co for v in me.vertices]
             ev.to_mesh_clear()
     if not hasil:
-        raise SystemExit(f"EKSPOR GAGAL: mesh karakter {kata or ''} tidak ditemukan")
+        raise SystemExit(f"EKSPOR GAGAL: mesh karakter {', '.join(kata) or '(semua)'} tidak ditemukan")
     return hasil
 
 
@@ -94,15 +95,41 @@ def ukur_tutup(s, aksi: list, monitor: list[str]) -> dict[str, float]:
     return hasil
 
 
-def ukur_tembus(s, aksi: list, monitor: list[str]) -> dict[str, int]:
-    """Jumlah titik karakter terbanyak di dalam kotak tiap monitor dan lapisan permukaan meja, di semua gerakan."""
-    meja = s.layout["meja"]["nama"]
+def _pohon_mesh(o) -> BVHTree:
+    """Permukaan dunia semua mesh di bawah objek o (perabot statis), untuk cek titik di dalam mesh."""
+    titik, sisi = [], []
+    for m in [o, *o.children_recursive]:
+        if m.type == "MESH":
+            awal = len(titik)
+            titik += [m.matrix_world @ v.co for v in m.data.vertices]
+            sisi += [[awal + i for i in p.vertices] for p in m.data.polygons]
+    return BVHTree.FromPolygons(titik, sisi)
+
+
+def _kedalaman(pohon: BVHTree, titik: list[Vector]) -> float:
+    """Jarak terbesar titik di dalam mesh (di balik permukaan terdekat) ke permukaan itu; 0 bila semua di luar."""
+    dalam = 0.0
+    for t in titik:
+        co, normal, _, jarak = pohon.find_nearest(t)
+        if co is not None and (co - t).dot(normal) > 0:
+            dalam = max(dalam, jarak)
+    return dalam
+
+
+def ukur_tembus(s, aksi: list, monitor: list[str]) -> tuple[dict[str, int], float]:
+    """Di semua gerakan: jumlah titik karakter terbanyak di dalam kotak tiap monitor dan lapisan permukaan meja,
+    + kedalaman terbesar di dalam mesh kursi (dudukan + sandaran miring; kotak kursi terlalu longgar)."""
+    bpy.context.view_layer.update()  # matriks dunia perabot terbaru sebelum kotak/permukaan diambil
+    meja, kursi = s.layout["meja"]["nama"], s.layout["kursi"]["nama"]
     kotak = {m: _kotak_3d(_sudut_dunia(s.objek[m])) for m in monitor}
     kotak[meja] = layout.lapisan_atas(_kotak_3d(_sudut_dunia(s.objek[meja])))
+    pohon_kursi = _pohon_mesh(s.objek[kursi])
     hasil = {o: 0 for o in kotak}
+    dalam_kursi = 0.0
     for a in aksi:
         for _ in _frame_aksi(s, a):
-            titik = [tuple(t) for t in _titik_karakter(s)]
+            titik = _titik_karakter(s)
             for o, k in kotak.items():
-                hasil[o] = max(hasil[o], layout.hitung_tembus(titik, k))
-    return hasil
+                hasil[o] = max(hasil[o], layout.hitung_tembus([tuple(t) for t in titik], k))
+            dalam_kursi = max(dalam_kursi, _kedalaman(pohon_kursi, titik))
+    return hasil, dalam_kursi

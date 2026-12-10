@@ -25,12 +25,12 @@ export function PanelTombol({ siap, memuat, status, zoom, kamera, onGerakan, onZ
   return (
     <section className="panel-tombol" aria-label="Kontrol karakter">
       {siap && (
-        <p className="status-mage" role="status">
+        <p className="status-karakter" role="status">
           {LABEL_STATUS[status]}
         </p>
       )}
       {memuat && (
-        <p className="status-mage" role="status">
+        <p className="status-karakter" role="status">
           Memuat model…
         </p>
       )}

@@ -119,6 +119,17 @@ class TestTembus(unittest.TestCase):
         self.assertIn("12", hasil[0])
 
 
+class TestKursi(unittest.TestCase):
+    def test_masuk_dudukan_sedalam_mage_boleh(self):
+        self.assertEqual(layout.masalah_kursi("chair_desk_B", 0.086), [])
+
+    def test_lebih_dalam_dari_batas_dilaporkan(self):
+        hasil = layout.masalah_kursi("chair_desk_B", 0.15)
+        self.assertEqual(len(hasil), 1)
+        self.assertIn("chair_desk_B", hasil[0])
+        self.assertIn("15 cm", hasil[0])
+
+
 class TestMasalahUkur(unittest.TestCase):
     def test_dalam_batas_tanpa_masalah(self):
         self.assertEqual(layout.masalah_ukur(0.05, {"monitor_kiri": 22.0, "monitor_kanan": 0.0}), [])

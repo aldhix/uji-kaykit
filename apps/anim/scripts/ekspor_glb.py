@@ -48,9 +48,12 @@ def periksa(s: set_kantor.Set, aksi: dict) -> None:
     tutup = ukur.ukur_tutup(s, list(aksi.values()), monitor)
     print(f"UKUR tangan ke keyboard {tangan:.3f} (batas {layout.BATAS_TANGAN}); "
           + ", ".join(f"{m} tertutup {v:.0f}%" for m, v in tutup.items()) + f" (batas {layout.BATAS_TUTUP:.0f}%)")
-    tembus = ukur.ukur_tembus(s, list(aksi.values()), monitor)
-    print("UKUR tembus " + ", ".join(f"{o} {n} titik" for o, n in tembus.items()))
-    masalah = layout.masalah_ukur(tangan, tutup) + layout.masalah_tembus(tembus)
+    tembus, dalam_kursi = ukur.ukur_tembus(s, list(aksi.values()), monitor)
+    kursi = s.layout["kursi"]["nama"]
+    print("UKUR tembus " + ", ".join(f"{o} {n} titik" for o, n in tembus.items())
+          + f"; {kursi} {dalam_kursi * 100:.1f} cm (batas {layout.BATAS_KURSI * 100:.0f} cm)")
+    masalah = (layout.masalah_ukur(tangan, tutup) + layout.masalah_tembus(tembus)
+               + layout.masalah_kursi(kursi, dalam_kursi))
     if masalah:
         raise SystemExit("EKSPOR GAGAL: " + "; ".join(masalah))
 

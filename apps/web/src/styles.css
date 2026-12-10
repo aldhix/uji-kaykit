@@ -9,7 +9,7 @@ html, body, #root { margin: 0; height: 100%; }
 
 /* Panel kontrol: HP satu kolom, target sentuh >= 44 px */
 .panel-tombol { display: grid; gap: 10px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #e5e7eb; background: #fff; }
-.status-mage { margin: 0; font-size: 1rem; font-weight: 600; }
+.status-karakter { margin: 0; font-size: 1rem; font-weight: 600; }
 .kelompok { display: flex; gap: 8px; align-items: stretch; }
 .kelompok { flex-wrap: wrap; }
 .kelompok-gerakan .tombol { flex: 1 1 calc(33% - 8px); padding: 0 6px; }
@@ -25,7 +25,7 @@ html, body, #root { margin: 0; height: 100%; }
 .nilai-zoom { min-width: 56px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
 @media (min-width: 720px) {
   .panel-tombol { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; }
-  .status-mage { flex-basis: 100%; }
+  .status-karakter { flex-basis: 100%; }
   .baris-bawah { display: contents; }
   .kelompok-gerakan .tombol { flex: none; padding: 0 16px; }
 }

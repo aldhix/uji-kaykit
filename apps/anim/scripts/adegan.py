@@ -7,9 +7,9 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import kamera  # noqa: E402
+from scripts import kamera, layout  # noqa: E402
 
-BIRU_MANAJER = "#2563EB"
+BIRU_MANAJER = layout.KARAKTER["mage"]["baju"]  # satu sumber: layout.KARAKTER
 AKSESORI = ("Cape", "Hat", "Helmet", "Quiver", "BearHat", "Mask", "Icosphere")
 
 

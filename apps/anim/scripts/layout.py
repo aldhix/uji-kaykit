@@ -10,6 +10,7 @@ BATAS_TANGAN = 0.08   # jarak tegak ujung tangan ke permukaan keyboard (petak)
 BATAS_TUTUP = 25.0    # persen maksimum tiap monitor tertutup kepala dari kamera belakang
 TOLERANSI_TEMBUS = 0.01  # titik karakter sedalam ini di tepi objek belum dihitung tembus (petak)
 TEBAL_PERMUKAAN = 0.05   # lapisan atas meja yang tidak boleh ditembus (kaki di bawah meja boleh)
+BATAS_KURSI = 0.09  # karakter boleh "tenggelam" di dudukan/sandaran empuk sedalam ini (Mage lulus F10: 0,086)
 
 # Karakter (Adventurers, Characters/gltf/<file>): bagian mesh dibuang (nama berisi kata ini) + warna baju
 # (None = warna asli). Rig + klip sama untuk semua (Rig_Medium). Pengaturan `karakter` di layout (F11).
@@ -97,6 +98,13 @@ def hitung_tembus(titik, kotak: tuple, toleransi: float = TOLERANSI_TEMBUS) -> i
 def masalah_tembus(hitung: dict[str, int]) -> list[str]:
     """Jumlah titik tembus per objek → daftar masalah (kosong = lulus)."""
     return [f"karakter menembus {o} ({n} titik)" for o, n in hitung.items() if n > 0]
+
+
+def masalah_kursi(kursi: str, dalam: float) -> list[str]:
+    """Kedalaman terbesar karakter di dalam mesh kursi → daftar masalah (kosong = lulus)."""
+    if dalam <= BATAS_KURSI:
+        return []
+    return [f"karakter menembus {kursi} {dalam * 100:.0f} cm (> {BATAS_KURSI * 100:.0f} cm; geser karakter/kursi)"]
 
 
 def persen_tertutup(penutup: tuple, sasaran: tuple) -> float:
