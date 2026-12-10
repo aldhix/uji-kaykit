@@ -29,11 +29,13 @@ def panggang(s: gerbang.Set, dasar, nama: str):
     langkah = glb.FPS / data["fps"]  # frame Blender per frame pose
     tulang = list(s.arm.pose.bones)
     for i in range(data["frame"] + 1):
+        # Pose disusun tanpa aksi terpasang: view_layer.update() di tambah_rotasi akan menimpa pose
+        # dengan nilai aksi (kunci pertama) bila aksi sudah terpasang → semua kunci sama, tangan diam.
         gerbang.pose_klip(s, dasar, dasar.frame_range[0] + 1)
+        gerbang.tambah_rotasi(s, pose.nilai_di(data, i % data["frame"]))
         s.arm.animation_data.action = aksi
         if s.arm.animation_data.action_suitable_slots:
             s.arm.animation_data.action_slot = s.arm.animation_data.action_suitable_slots[0]
-        gerbang.tambah_rotasi(s, pose.nilai_di(data, i % data["frame"]))
         kunci_semua(tulang, 1 + i * langkah)
     print(f"klip {nama}: {data['frame']} kunci, {data['fps']} fps")
     return aksi

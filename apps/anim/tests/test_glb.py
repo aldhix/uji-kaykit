@@ -5,9 +5,13 @@ import unittest
 from scripts import glb
 
 
-def buat_glb(animasi: list[str], objek: list[str], tambahan: dict | None = None) -> bytes:
-    """glb minimal: header + potongan JSON (cukup untuk dibaca cek_glb). Objek pertama = akar adegan."""
-    isi = json.dumps({"animations": [{"name": n} for n in animasi],
+def buat_glb(animasi: list[str], objek: list[str], tambahan: dict | None = None, kunci: dict | None = None) -> bytes:
+    """glb minimal: header + potongan JSON (cukup untuk dibaca cek_glb). Objek pertama = akar adegan.
+    Tiap klip punya 1 kanal rotasi; `kunci` = {klip: 0 (2 kunci = diam) | 1 (9 kunci, bawaan)}."""
+    kunci = kunci or {}
+    isi = json.dumps({"animations": [{"name": n, "channels": [{"sampler": 0, "target": {"path": "rotation"}}],
+                                      "samplers": [{"input": kunci.get(n, 1)}]} for n in animasi],
+                      "accessors": [{"count": 2}, {"count": 9}],
                       "nodes": [{"name": n} for n in objek],
                       "scenes": [{"nodes": [0]}], **(tambahan or {})}).encode()
     isi += b" " * (-len(isi) % 4)
@@ -53,6 +57,10 @@ class TestCekGlb(unittest.TestCase):
     def test_cahaya_dilaporkan(self):
         data = buat_glb(list(glb.KLIP), ["Akar", *glb.OBJEK_WAJIB], {"extensionsUsed": ["KHR_lights_punctual"]})
         self.assertEqual(glb.cek_glb(data), ["glb tidak boleh berisi cahaya"])
+
+    def test_klip_pose_tanpa_gerakan_dilaporkan(self):
+        data = buat_glb(list(glb.KLIP), ["Akar", *glb.OBJEK_WAJIB], kunci={"mengetik": 0})
+        self.assertEqual(glb.cek_glb(data), ["klip mengetik tidak bergerak (rotasi ≤ 2 kunci)"])
 
     def test_bukan_glb_ditolak(self):
         with self.assertRaises(ValueError):

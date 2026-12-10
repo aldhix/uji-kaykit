@@ -24,6 +24,13 @@ def baca_json(data: bytes) -> dict:
     return json.loads(data[20:20 + panjang])
 
 
+def _bergerak(isi: dict, animasi: dict) -> bool:
+    """Klip bergerak bila ada kanal rotasi > 2 kunci (eksportir glTF meringkas kanal datar jadi 2 kunci)."""
+    akses = isi.get("accessors", [])
+    return any(akses[animasi["samplers"][k["sampler"]]["input"]]["count"] > 2
+               for k in animasi.get("channels", []) if k["target"]["path"] == "rotation")
+
+
 def cek_glb(data: bytes, batas_byte: int = BATAS_BYTE) -> list[str]:
     """Daftar masalah terhadap kontrak (kosong = lulus)."""
     isi = baca_json(data)
@@ -32,6 +39,9 @@ def cek_glb(data: bytes, batas_byte: int = BATAS_BYTE) -> list[str]:
     masalah = [f"klip {k} tidak ada" for k in KLIP if k not in klip]
     masalah += [f"klip {k} tidak boleh ada" for k in sorted(klip - set(KLIP))]
     masalah += [f"objek {o} tidak ada" for o in OBJEK_WAJIB if o not in objek]
+    for a in isi.get("animations", []):
+        if a.get("name") in KLIP_POSE and not _bergerak(isi, a):
+            masalah.append(f"klip {a['name']} tidak bergerak (rotasi ≤ 2 kunci)")
     simpul = isi.get("nodes", [])
     akar = [simpul[i].get("name") for i in isi.get("scenes", [{}])[0].get("nodes", [])]
     if akar != [AKAR]:
