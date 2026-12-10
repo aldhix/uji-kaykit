@@ -254,20 +254,27 @@ def catat_waktu(gerakan: str, detik: float, ok: bool) -> None:
 
 RENDER = {"diam": render_diam,
           **{g: functools.partial(render_pose, g) for g in ("mengetik", "berpikir", "angkat_tangan", "selebrasi")}}
-SPRITES.mkdir(parents=True, exist_ok=True)
-t = time.time()
-render_perabot()
-catat_waktu("perabot", time.time() - t, True)
-p_atlas = SPRITES / "mage" / "atlas.json"
-for g in GERAKAN:
+
+
+def main() -> None:
+    SPRITES.mkdir(parents=True, exist_ok=True)
     t = time.time()
-    isi_arah = {}
-    for arah in atlas.arah_gerakan(g):
-        hasil = RENDER[g](arah)
-        isi_arah[arah] = atlas.entri_arah(g, arah, hasil.get("frame", N_FRAME), hasil["jangkar"])
-    w, h = atlas.BINGKAI_MAGE
-    isi = {"fps": hasil["fps"], "ulang": True, "ukuran_frame": {"w": w, "h": h}, "arah": isi_arah}
-    lama = json.loads(p_atlas.read_text()) if p_atlas.exists() else None
-    p_atlas.write_text(json.dumps(atlas.gabung(lama, g, isi), indent=1))
-    catat_waktu(g, time.time() - t, True)
-    print(f"GERBANG {g} selesai {time.time() - t:.1f} detik")
+    render_perabot()
+    catat_waktu("perabot", time.time() - t, True)
+    p_atlas = SPRITES / "mage" / "atlas.json"
+    for g in GERAKAN:
+        t = time.time()
+        isi_arah = {}
+        for arah in atlas.arah_gerakan(g):
+            hasil = RENDER[g](arah)
+            isi_arah[arah] = atlas.entri_arah(g, arah, hasil.get("frame", N_FRAME), hasil["jangkar"])
+        w, h = atlas.BINGKAI_MAGE
+        isi = {"fps": hasil["fps"], "ulang": True, "ukuran_frame": {"w": w, "h": h}, "arah": isi_arah}
+        lama = json.loads(p_atlas.read_text()) if p_atlas.exists() else None
+        p_atlas.write_text(json.dumps(atlas.gabung(lama, g, isi), indent=1))
+        catat_waktu(g, time.time() - t, True)
+        print(f"GERBANG {g} selesai {time.time() - t:.1f} detik")
+
+
+if __name__ == "__main__":
+    main()
