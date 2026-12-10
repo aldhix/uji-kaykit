@@ -4,9 +4,9 @@
 schema_version: 1
 
 project:
-  id: "<isi-id-project>"          # huruf kecil dan tanda hubung, mis. toko-online
-  name: "<Nama Project>"
-  mode: new                       # new = project baru | adopted = kit dipasang ke codebase existing
+  id: uji-kaykit
+  name: Uji KayKit
+  mode: new
   default_branch: production      # push ke sini = production (rilis)
   staging_branch: main            # push ke sini = staging (uji online)
 
@@ -15,4 +15,24 @@ toolkit:
 
 # Wajib per aplikasi: id, path, type (api|web|monolith|worker|library), status, commands.test
 # commands.dev (api/web/monolith): dipakai scripts/dev.sh untuk UAT lokal
-apps: []
+apps:
+  - id: anim
+    path: apps/anim
+    type: library
+    stack: { language: python, tool: blender-headless }
+    status: active
+    commands:
+      test: python3 -I -m unittest discover -s tests -t .
+      # render: ./run.sh <ekstrak|cek|pratinjau> (Blender di ~/blender/, variabel BLENDER)
+  - id: web
+    path: apps/web
+    type: web
+    stack: { language: typescript, framework: react-vite, render: pixijs }
+    status: active
+    commands:
+      install: npm ci
+      test: npm test
+      dev: npm run dev
+      typecheck: npx tsc -b --noEmit
+      build: npm run build
+      e2e: npx playwright test

@@ -21,3 +21,8 @@ tmp/
 test-results/
 playwright-report/
 e2e-screenshots/
+
+# Uji KayKit: aset KayKit (ZIP + ekstrak) dan hasil render tidak masuk Git
+assets/
+out/
+__pycache__/
