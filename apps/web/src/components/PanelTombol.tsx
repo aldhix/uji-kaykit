@@ -1,4 +1,4 @@
-import { GERAKAN, LABEL_KAMERA, type Gerakan, type SisiKamera, type Status } from '../types/model';
+import { GERAKAN, LABEL_KAMERA, PETUNJUK_KAMERA, type Gerakan, type SisiKamera, type Status } from '../types/model';
 import { LABEL_STATUS } from '../kantor/alur';
 import { ZOOM_MAX, ZOOM_MIN, teksZoom } from '../kantor/tampilan';
 
@@ -58,7 +58,7 @@ export function PanelTombol({ siap, memuat, status, zoom, kamera, onGerakan, onZ
             +
           </button>
         </div>
-        <button type="button" className="tombol" disabled={!siap} onClick={onKamera}>
+        <button type="button" className="tombol" title={PETUNJUK_KAMERA[kamera]} disabled={!siap} onClick={onKamera}>
           {LABEL_KAMERA[kamera]}
         </button>
       </div>

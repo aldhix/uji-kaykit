@@ -29,13 +29,12 @@ export function Kantor({ muat, perintah, zoom, kamera, onZoom, onGagal }: Props)
     if (!el || !model) return;
     let a: Adegan3D;
     try {
-      a = new Adegan3D(el, model);
+      a = new Adegan3D(el, model, terbaru.current.kamera);
     } catch {
       onGagal();
       return;
     }
     adegan.current = a;
-    a.aturKamera(terbaru.current.kamera);
     a.aturZoom(terbaru.current.zoom);
     a.mainkan(terbaru.current.perintah.gerakan);
     const amati = new ResizeObserver(() => a.ukuranUlang());

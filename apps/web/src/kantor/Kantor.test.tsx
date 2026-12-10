@@ -7,7 +7,7 @@ import type { SisiKamera, StatusMuat } from '../types/model';
 import { PERINTAH_AWAL } from './alur';
 
 const h = vi.hoisted(() => ({
-  adegan: [] as { lepas: ReturnType<typeof vi.fn>; aturKamera: ReturnType<typeof vi.fn> }[],
+  adegan: [] as { lepas: ReturnType<typeof vi.fn>; aturKamera: ReturnType<typeof vi.fn>; sisiAwal: string }[],
   gagalBuat: false,
   lepasRoda: vi.fn(),
   disconnect: vi.fn(),
@@ -20,7 +20,9 @@ vi.mock('./adegan3d', () => ({
     aturZoom = vi.fn();
     aturKamera = vi.fn();
     ukuranUlang = vi.fn();
-    constructor() {
+    sisiAwal: string;
+    constructor(_wadah: unknown, _model: unknown, sisi: string) {
+      this.sisiAwal = sisi;
       if (h.gagalBuat) throw new Error('WebGL tidak tersedia');
       h.adegan.push(this);
     }
@@ -77,6 +79,18 @@ describe('Kantor', () => {
     expect(h.adegan).toHaveLength(1);
     expect(h.adegan[0]?.aturKamera).toHaveBeenLastCalledWith('belakang');
     expect(h.adegan[0]?.lepas).not.toHaveBeenCalled();
+    act(() => akar.unmount());
+  });
+
+  it('model baru: adegan lama dilepas, adegan baru memakai kamera terbaru', () => {
+    const akar = createRoot(document.createElement('div'));
+    const buat = (kamera: SisiKamera, muat: StatusMuat) => <Kantor muat={muat} perintah={PERINTAH_AWAL} zoom={1} kamera={kamera} onZoom={noop} onGagal={noop} />;
+    act(() => akar.render(buat('belakang', siap)));
+    act(() => akar.render(buat('depan', siap)));
+    act(() => akar.render(buat('depan', { tahap: 'siap', model: { scene: new Group(), animations: [] } })));
+    expect(h.adegan).toHaveLength(2);
+    expect(h.adegan[0]?.lepas).toHaveBeenCalledTimes(1);
+    expect(h.adegan[1]?.sisiAwal).toBe('depan'); // sisi dikirim lewat konstruktor, bukan aturKamera
     act(() => akar.unmount());
   });
 });

@@ -15,16 +15,16 @@ Tampilan dulu: tidak · Keputusan owner (2026-12-11, "sudah cukup seperti yang s
 
 ## Kasus uji
 - `arahKamera('depan')` = `arahKamera('belakang')` dengan X/Z dibalik; arah cahaya ikut dibalik (Vitest, fungsi murni).
-- Klik tombol kamera cepat 3× → berakhir "Kamera: Belakang", tanpa error (e2e).
+- Klik tombol kamera cepat 3× (dari Belakang) → berakhir "Kamera: Depan", tanpa error (e2e).
 - Tombol kamera nonaktif saat glb 404 (tambah ke e2e gagal yang ada).
 
 ## Test UI (desktop)
-- Alur: buka → "Kamera: Depan" (screenshot `kamera-depan`) → Mengetik → klik kamera → "Kamera: Belakang", status tetap Mengetik, zoom tetap (screenshot `kamera-belakang`).
+- Alur: buka → "Kamera: Belakang" → Mengetik (screenshot `kamera-belakang`) → zoom 1,25× → klik kamera → "Kamera: Depan", status tetap Mengetik, zoom tetap (screenshot `kamera-depan` pada 1×).
 
 ## Task
 1. web (subagen `frontend`, ±40 mnt): `kantor/kamera.ts` (fungsi murni `arahKamera(sisi)` → arah, atas, posisi cahaya) + test; `adegan3d.ts` `aturKamera(sisi)` (hitung ulang isi + cahaya); `types/model.ts` tipe `SisiKamera = 'depan' | 'belakang'` + label; tombol di `PanelTombol`; state di `App`; e2e.
-2. sesi utama: KEPUTUSAN baris kamera diperbarui (karakter menghadap kamera bawaan, bisa ganti belakang).
+2. sesi utama: KEPUTUSAN baris kamera diperbarui (dibuka dari belakang, tombol ganti ke depan).
 
 ## Kontrak (tanpa API; tidak dihitung dalam batas plan)
-`SisiKamera = 'depan' | 'belakang'`, bawaan `'depan'`. Label tombol: depan "Kamera: Depan", belakang "Kamera: Belakang" (satu sumber `types/model.ts`).
+`SisiKamera = 'depan' | 'belakang'`, bawaan `'belakang'` (revisi owner). Label tombol: depan "Kamera: Depan", belakang "Kamera: Belakang" (satu sumber `types/model.ts`).
 Depan = kamera belakang F04 diputar 180° mengelilingi sumbu tegak (arah X/Z dibalik); cahaya Directional F04 `(-3, 6, 4)` → depan `(3, 6, -4)`.

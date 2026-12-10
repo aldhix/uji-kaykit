@@ -17,7 +17,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { GERAKAN, KAMERA_AWAL, type Gerakan, type ModelSiap, type SisiKamera } from '../types/model';
+import { GERAKAN, type Gerakan, type ModelSiap, type SisiKamera } from '../types/model';
 import { arahKamera, type ArahKamera } from './kamera';
 import { PengendaliAksi } from './pengendaliAksi';
 
@@ -43,12 +43,16 @@ export class Adegan3D {
   private readonly matahari = new DirectionalLight(0xffffff, 2.0);
   private isi: Isi;
   private sudut: ArahKamera;
+  private sisi: SisiKamera;
+  /** Isi per sisi kamera (model tetap, jadi hasilnya tetap). */
+  private readonly cacheIsi: Partial<Record<SisiKamera, Isi>> = {};
   private readonly sisa: { dispose(): void }[] = [];
   private zoom = 1;
   private dilepas = false;
 
-  constructor(private readonly wadah: HTMLElement, private readonly model: ModelSiap) {
-    this.sudut = arahKamera(KAMERA_AWAL);
+  constructor(private readonly wadah: HTMLElement, private readonly model: ModelSiap, sisi: SisiKamera) {
+    this.sisi = sisi;
+    this.sudut = arahKamera(sisi);
     this.isi = { pusat: new Vector3(), lebar: 1, tinggi: 1 };
     this.renderer = new WebGLRenderer({ antialias: true });
     try {
@@ -134,11 +138,13 @@ export class Adegan3D {
   private terapkanSudut(): void {
     this.kamera.up.copy(this.sudut.atas);
     this.matahari.position.copy(this.sudut.cahaya);
-    this.isi = this.hitungIsi();
+    this.isi = this.cacheIsi[this.sisi] ??= this.hitungIsi();
   }
 
   aturKamera(sisi: SisiKamera): void {
     if (this.dilepas) return;
+    if (sisi === this.sisi) return;
+    this.sisi = sisi;
     this.sudut = arahKamera(sisi);
     this.terapkanSudut();
     this.ukuranUlang();
