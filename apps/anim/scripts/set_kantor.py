@@ -1,7 +1,8 @@
-"""Adegan kantor di Blender: meja pastel + kursi + Mage duduk (dipakai ekspor_glb.py, F04).
+"""Adegan kantor di Blender: meja + props (data/desk-layout.json) + kursi + Mage duduk (dipakai ekspor_glb.py).
 
 Asal: bagian adegan dari render sprite F01–F03 (gerbang.py, dihapus setelah pindah ke three.js).
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -10,58 +11,58 @@ import bpy
 from mathutils import Euler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import adegan  # noqa: E402
+from scripts import adegan, layout  # noqa: E402
 
 EKSTRAK, OUT = adegan.argumen()
 ANIM = Path(__file__).resolve().parents[1]
 MAGE = EKSTRAK / "KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb"
 RIG = EKSTRAK / "KayKit_Character_Animations_1.1_SOURCE/Animations/gltf/Rig_Medium"
 FURN = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/gltf"
-# Tema tekstur pastel Furniture Bits Extra (owner, F03 2026-12-11): meja pink, kursi pucat.
-TEKSTUR = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/textures/furniturebits_texture_alt_B.png"
+TEKSTUR = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/textures"
+LAYOUT = ANIM / "data" / "desk-layout.json"  # posisi meja, kursi, props + tema (satu sumber, F10)
 
-# Kursi chair_desk_B (biru; A oranye, dilarang PRD). Satuan Blender = petak, pusat meja di 0,0, kursi di +Y.
-# Dudukan kursi 0,57 > tinggi duduk klip → Mage diangkat.
-KURSI_Y = 0.85
-MAGE_DUDUK_Y = KURSI_Y + 0.05 - 0.397  # pinggul klip Sit_Chair_* bergeser 0,397 ke belakang dari akar
+# Mage duduk di kursi layout. Dudukan kursi 0,57 > tinggi duduk klip → Mage diangkat.
+GESER_PINGGUL = 0.05 - 0.397  # pinggul klip Sit_Chair_* bergeser 0,397 ke belakang dari akar
 MAGE_ANGKAT_Z = 0.22
-# Set diputar 180°: monitor menghadap −Y. Objek meja saja diputar 180° di tengahnya: sisi berlaci menghadap karakter (owner, F03).
+# Set diputar 180° (kamera belakang = F03/F04): monitor menghadap kamera.
 PUTAR_SET = 180
-MEJA = [("desk", (0, 0, 0), 180), ("monitor", (0, -0.3, 1.0), 180), ("keyboard", (0, 0.45, 1.0), 180),
-        ("mouse", (-0.6, 0.45, 1.0), 180)]
-KURSI = [("chair_desk_B", (0, KURSI_Y, 0), 0)]
 
 
 class Set:
     """Satu adegan: akar `Akar` (diputar PUTAR_SET) berisi meja, kursi, dan Mage duduk."""
 
     def __init__(self):
+        self.layout = layout.baca_layout(json.loads(LAYOUT.read_text()))
         adegan.adegan_kosong()
         sc = bpy.context.scene
         self.akar = bpy.data.objects.new("Akar", None)
         sc.collection.objects.link(self.akar)
+        lay = self.layout
+        kol = bpy.data.collections.new("Perabot")
+        sc.collection.children.link(kol)
         perabot = []
-        for nama_kol, daftar in (("Meja", MEJA), ("Kursi", KURSI)):
-            kol = bpy.data.collections.new(nama_kol)
-            sc.collection.children.link(kol)
-            for nama, pos, rz in daftar:
-                for o in adegan.impor(FURN / f"{nama}.gltf"):
-                    for c in list(o.users_collection):
-                        c.objects.unlink(o)
-                    kol.objects.link(o)
-                    perabot.append(o)
-                    if o.parent is None:
-                        o.location = pos
-                        o.rotation_mode = "XYZ"  # impor glTF memakai quaternion; euler diabaikan tanpa ini
-                        o.rotation_euler.z = math.radians(rz)
-                        o.parent = self.akar
-        if adegan.ganti_tekstur(perabot, TEKSTUR) == 0:
-            print("PERINGATAN tekstur pastel tidak terpasang")
+        self.objek = {}  # nama layout → objek akar barang itu
+        for b in (lay["meja"], lay["kursi"], *lay["props"]):
+            for o in adegan.impor(FURN / f"{b['model']}.gltf"):
+                for c in list(o.users_collection):
+                    c.objects.unlink(o)
+                kol.objects.link(o)
+                perabot.append(o)
+                if o.parent is None:
+                    o.name = b["nama"]
+                    o.location = b["posisi"]
+                    o.rotation_mode = "XYZ"  # impor glTF memakai quaternion; euler diabaikan tanpa ini
+                    o.rotation_euler.z = math.radians(b["putar"])
+                    o.parent = self.akar
+                    self.objek[b["nama"]] = o
+        if lay["tema"] != "bawaan" and adegan.ganti_tekstur(perabot, TEKSTUR / lay["tekstur"]) == 0:
+            raise SystemExit(f"tekstur tema {lay['tema']} ({lay['tekstur']}) tidak terpasang")
         self.mage = adegan.lepas_aksesori(adegan.impor(MAGE))
         adegan.warnai_baju(self.mage)
         self.arm = next(o for o in self.mage if o.type == "ARMATURE")
         self.arm.parent = self.akar
-        self.arm.location = (0, MAGE_DUDUK_Y, MAGE_ANGKAT_Z)
+        kx, ky, kz = lay["kursi"]["posisi"]
+        self.arm.location = (kx, ky + GESER_PINGGUL, kz + MAGE_ANGKAT_Z)
         self.klip = adegan.muat_klip(RIG / "Rig_Medium_Simulation.glb")  # Sit_Chair_Idle
         self.akar.rotation_mode = "XYZ"
         self.akar.rotation_euler.z = math.radians(PUTAR_SET)

@@ -8,8 +8,8 @@ export type Gerakan = (typeof GERAKAN)[number];
 /** Status Mage = gerakan yang sedang dimainkan. */
 export type Status = Gerakan;
 
-/** Objek wajib di adegan glb (nama persis). */
-export const OBJEK_WAJIB = ['desk', 'monitor', 'keyboard', 'chair_desk_B', 'Mage_Body'] as const;
+/** Objek wajib di adegan glb (nama persis); sama dengan OBJEK_WAJIB di apps/anim/scripts/glb.py. */
+export const OBJEK_WAJIB = ['desk_large', 'monitor_kiri', 'monitor_kanan', 'keyboard', 'chair_desk_B', 'Mage_Body'] as const;
 
 export const URL_MODEL = '/model/kantor.glb';
 

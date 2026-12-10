@@ -30,6 +30,16 @@ class TestKontrak(unittest.TestCase):
         self.assertEqual(glb.KLIP_POSE, ("mengetik", "berpikir"))
 
 
+class TestSatuSumber(unittest.TestCase):
+    def test_objek_wajib_sama_dengan_web(self):
+        import re
+        from pathlib import Path
+        ts = (Path(__file__).resolve().parents[2] / "web/src/types/model.ts").read_text()
+        isi = re.search(r"OBJEK_WAJIB\s*=\s*\[(.*?)\]", ts, re.S)
+        self.assertIsNotNone(isi, "OBJEK_WAJIB tidak ditemukan di model.ts")
+        self.assertEqual(tuple(re.findall(r"'([^']+)'", isi.group(1))), glb.OBJEK_WAJIB)
+
+
 class TestCekGlb(unittest.TestCase):
     def test_lengkap_tanpa_masalah(self):
         self.assertEqual(glb.cek_glb(LENGKAP), [])
