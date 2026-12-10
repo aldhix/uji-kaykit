@@ -5,10 +5,11 @@ import unittest
 from scripts import glb
 
 
-def buat_glb(animasi: list[str], objek: list[str]) -> bytes:
-    """glb minimal: header + potongan JSON (cukup untuk dibaca cek_glb)."""
+def buat_glb(animasi: list[str], objek: list[str], tambahan: dict | None = None) -> bytes:
+    """glb minimal: header + potongan JSON (cukup untuk dibaca cek_glb). Objek pertama = akar adegan."""
     isi = json.dumps({"animations": [{"name": n} for n in animasi],
-                      "nodes": [{"name": n} for n in objek]}).encode()
+                      "nodes": [{"name": n} for n in objek],
+                      "scenes": [{"nodes": [0]}], **(tambahan or {})}).encode()
     isi += b" " * (-len(isi) % 4)
     potongan = struct.pack("<II", len(isi), 0x4E4F534A) + isi
     return struct.pack("<III", 0x46546C67, 2, 12 + len(potongan)) + potongan
@@ -30,16 +31,28 @@ class TestCekGlb(unittest.TestCase):
         self.assertEqual(glb.cek_glb(LENGKAP), [])
 
     def test_klip_kurang_dilaporkan(self):
-        data = buat_glb(["diam", "mengetik"], list(glb.OBJEK_WAJIB))
+        data = buat_glb(["diam", "mengetik"], ["Akar", *glb.OBJEK_WAJIB])
         self.assertEqual(glb.cek_glb(data), ["klip berpikir tidak ada"])
 
     def test_klip_lebih_dilaporkan(self):
-        data = buat_glb([*glb.KLIP, "selebrasi"], list(glb.OBJEK_WAJIB))
+        data = buat_glb([*glb.KLIP, "selebrasi"], ["Akar", *glb.OBJEK_WAJIB])
         self.assertEqual(glb.cek_glb(data), ["klip selebrasi tidak boleh ada"])
 
     def test_objek_kurang_dilaporkan(self):
-        data = buat_glb(list(glb.KLIP), [o for o in glb.OBJEK_WAJIB if o != "Mage_Body"])
+        data = buat_glb(list(glb.KLIP), ["Akar", *(o for o in glb.OBJEK_WAJIB if o != "Mage_Body")])
         self.assertEqual(glb.cek_glb(data), ["objek Mage_Body tidak ada"])
+
+    def test_akar_bukan_akar_dilaporkan(self):
+        data = buat_glb(list(glb.KLIP), [*glb.OBJEK_WAJIB, "Akar"])
+        self.assertEqual(glb.cek_glb(data), ["akar adegan bukan Akar"])
+
+    def test_kamera_dilaporkan(self):
+        data = buat_glb(list(glb.KLIP), ["Akar", *glb.OBJEK_WAJIB], {"cameras": [{"type": "orthographic"}]})
+        self.assertEqual(glb.cek_glb(data), ["glb tidak boleh berisi kamera"])
+
+    def test_cahaya_dilaporkan(self):
+        data = buat_glb(list(glb.KLIP), ["Akar", *glb.OBJEK_WAJIB], {"extensionsUsed": ["KHR_lights_punctual"]})
+        self.assertEqual(glb.cek_glb(data), ["glb tidak boleh berisi cahaya"])
 
     def test_bukan_glb_ditolak(self):
         with self.assertRaises(ValueError):

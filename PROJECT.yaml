@@ -27,7 +27,7 @@ apps:
   - id: web
     path: apps/web
     type: web
-    stack: { language: typescript, framework: react-vite, render: pixijs }
+    stack: { language: typescript, framework: react-vite, render: threejs }
     status: active
     commands:
       install: npm ci

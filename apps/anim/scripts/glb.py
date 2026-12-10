@@ -5,6 +5,7 @@ import struct
 # Urutan = urutan tombol di web. `diam` = klip bawaan Sit_Chair_Idle; sisanya pose JSON dipanggang.
 KLIP = ("diam", "mengetik", "berpikir")
 KLIP_POSE = tuple(k for k in KLIP if k != "diam")
+AKAR = "Akar"
 OBJEK_WAJIB = ("desk", "monitor", "keyboard", "chair_desk_B", "Mage_Body")
 BATAS_BYTE = 1024 * 1024
 FPS = 24
@@ -31,6 +32,14 @@ def cek_glb(data: bytes, batas_byte: int = BATAS_BYTE) -> list[str]:
     masalah = [f"klip {k} tidak ada" for k in KLIP if k not in klip]
     masalah += [f"klip {k} tidak boleh ada" for k in sorted(klip - set(KLIP))]
     masalah += [f"objek {o} tidak ada" for o in OBJEK_WAJIB if o not in objek]
+    simpul = isi.get("nodes", [])
+    akar = [simpul[i].get("name") for i in isi.get("scenes", [{}])[0].get("nodes", [])]
+    if akar != [AKAR]:
+        masalah.append(f"akar adegan bukan {AKAR}")
+    if isi.get("cameras"):
+        masalah.append("glb tidak boleh berisi kamera")
+    if "KHR_lights_punctual" in isi.get("extensionsUsed", []):
+        masalah.append("glb tidak boleh berisi cahaya")
     if len(data) > batas_byte:
         masalah.append(f"ukuran {len(data)} byte > {batas_byte}")
     return masalah
