@@ -12,8 +12,8 @@ describe('cekModel', () => {
   it('tanpa salah satu klip → gagal (nama klip dilaporkan)', () => {
     expect(cekModel(['diam', 'mengetik'], OBJEK)).toEqual(['berpikir']);
   });
-  it('tanpa objek Mage_Body → gagal', () => {
-    expect(cekModel(KLIP, OBJEK.filter((o) => o !== 'Mage_Body'))).toEqual(['Mage_Body']);
+  it('tanpa objek Karakter_Body → gagal', () => {
+    expect(cekModel(KLIP, OBJEK.filter((o) => o !== 'Karakter_Body'))).toEqual(['Karakter_Body']);
   });
   it('glb kosong → semua kurang', () => {
     expect(cekModel([], [])).toHaveLength(GERAKAN.length + OBJEK_WAJIB.length);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GERAKAN } from '../types/model';
 import { LABEL_STATUS, PERINTAH_AWAL, STATUS_AWAL, pilih } from './alur';
 
-describe('alur Mage', () => {
+describe('alur karakter', () => {
   it('status awal = diam (sudah duduk), label "Duduk diam"', () => {
     expect(STATUS_AWAL).toBe('diam');
     expect(PERINTAH_AWAL.gerakan).toBe('diam');

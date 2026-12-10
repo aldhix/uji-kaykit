@@ -105,7 +105,7 @@ export class Adegan3D {
     }
   }
 
-  /** Batas isi di ruang kamera dari titik perabot (Mage tidak dihitung; diberi ruang kepala di atas). */
+  /** Batas isi di ruang kamera dari titik perabot (karakter tidak dihitung; diberi ruang kepala di atas). */
   private hitungIsi(): Isi {
     this.model.scene.updateMatrixWorld(true);
     const { arah, atas } = this.sudut;

@@ -1,12 +1,15 @@
-"""Ukur adegan saat ekspor (F10): tangan Mengetik pas di keyboard, kepala tidak menutupi monitor dari kamera belakang."""
+"""Ukur adegan saat ekspor: tangan Mengetik pas di keyboard, kepala tidak menutupi monitor dari kamera belakang (F10),
+karakter tidak menembus monitor/permukaan meja (F11)."""
 import math
 
 import bpy
 from mathutils import Euler, Vector
+from mathutils.bvhtree import BVHTree
 
 from scripts import kamera, layout
 
 TEPI_KEYBOARD = 0.15  # tangan boleh sedikit di luar tepi keyboard (alas mouse)
+KEPALA = ("Head", "Helmet")  # mesh kepala + helm/pelindung wajah (penutup monitor)
 
 
 def _kamera_belakang() -> tuple[Vector, Vector]:
@@ -31,18 +34,23 @@ def _sudut_dunia(o) -> list[Vector]:
     return hasil
 
 
-def _titik_kepala(s) -> list[Vector]:
-    """Titik kepala Mage (mesh berkulit, sudah dievaluasi pose sekarang)."""
+def _kotak_3d(titik: list[Vector]) -> tuple:
+    return (min(t.x for t in titik), min(t.y for t in titik), min(t.z for t in titik),
+            max(t.x for t in titik), max(t.y for t in titik), max(t.z for t in titik))
+
+
+def _titik_karakter(s, kata: tuple = ()) -> list[Vector]:
+    """Titik mesh karakter berkulit (pose sekarang); `kata` = hanya mesh yang namanya berisi salah satunya."""
     dg = bpy.context.evaluated_depsgraph_get()
     hasil = []
-    for o in s.mage:
-        if o.type == "MESH" and "Head" in o.name:
+    for o in s.karakter:
+        if o.type == "MESH" and (not kata or any(k in o.name for k in kata)):
             ev = o.evaluated_get(dg)
             me = ev.to_mesh()
             hasil += [ev.matrix_world @ v.co for v in me.vertices]
             ev.to_mesh_clear()
     if not hasil:
-        raise SystemExit("EKSPOR GAGAL: mesh kepala Mage (nama berisi 'Head') tidak ditemukan")
+        raise SystemExit(f"EKSPOR GAGAL: mesh karakter {', '.join(kata) or '(semua)'} tidak ditemukan")
     return hasil
 
 
@@ -81,7 +89,47 @@ def ukur_tutup(s, aksi: list, monitor: list[str]) -> dict[str, float]:
     kotak_monitor = {m: _kotak_layar(_sudut_dunia(s.objek[m])) for m in monitor}
     for a in aksi:
         for _ in _frame_aksi(s, a):
-            kepala = _kotak_layar(_titik_kepala(s))
+            kepala = _kotak_layar(_titik_karakter(s, KEPALA))
             for m in monitor:
                 hasil[m] = max(hasil[m], layout.persen_tertutup(kepala, kotak_monitor[m]))
     return hasil
+
+
+def _pohon_mesh(o) -> BVHTree:
+    """Permukaan dunia semua mesh di bawah objek o (perabot statis), untuk cek titik di dalam mesh."""
+    titik, sisi = [], []
+    for m in [o, *o.children_recursive]:
+        if m.type == "MESH":
+            awal = len(titik)
+            titik += [m.matrix_world @ v.co for v in m.data.vertices]
+            sisi += [[awal + i for i in p.vertices] for p in m.data.polygons]
+    return BVHTree.FromPolygons(titik, sisi)
+
+
+def _kedalaman(pohon: BVHTree, titik: list[Vector]) -> float:
+    """Jarak terbesar titik di dalam mesh (di balik permukaan terdekat) ke permukaan itu; 0 bila semua di luar."""
+    dalam = 0.0
+    for t in titik:
+        co, normal, _, jarak = pohon.find_nearest(t)
+        if co is not None and (co - t).dot(normal) > 0:
+            dalam = max(dalam, jarak)
+    return dalam
+
+
+def ukur_tembus(s, aksi: list, monitor: list[str]) -> tuple[dict[str, int], float]:
+    """Di semua gerakan: jumlah titik karakter terbanyak di dalam kotak tiap monitor dan lapisan permukaan meja,
+    + kedalaman terbesar di dalam mesh kursi (dudukan + sandaran miring; kotak kursi terlalu longgar)."""
+    bpy.context.view_layer.update()  # matriks dunia perabot terbaru sebelum kotak/permukaan diambil
+    meja, kursi = s.layout["meja"]["nama"], s.layout["kursi"]["nama"]
+    kotak = {m: _kotak_3d(_sudut_dunia(s.objek[m])) for m in monitor}
+    kotak[meja] = layout.lapisan_atas(_kotak_3d(_sudut_dunia(s.objek[meja])))
+    pohon_kursi = _pohon_mesh(s.objek[kursi])
+    hasil = {o: 0 for o in kotak}
+    dalam_kursi = 0.0
+    for a in aksi:
+        for _ in _frame_aksi(s, a):
+            titik = _titik_karakter(s)
+            for o, k in kotak.items():
+                hasil[o] = max(hasil[o], layout.hitung_tembus([tuple(t) for t in titik], k))
+            dalam_kursi = max(dalam_kursi, _kedalaman(pohon_kursi, titik))
+    return hasil, dalam_kursi

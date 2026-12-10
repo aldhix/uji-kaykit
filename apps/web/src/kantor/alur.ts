@@ -1,6 +1,6 @@
 import type { Status } from '../types/model';
 
-/** Mage selalu mulai sudah duduk, diam. */
+/** Karakter selalu mulai sudah duduk, diam. */
 export const STATUS_AWAL: Status = 'diam';
 
 /** Perintah gerakan dari panel. `nomor` naik tiap klik, agar klik gerakan yang sama mengulang dari awal. */

@@ -7,9 +7,9 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import kamera  # noqa: E402
+from scripts import kamera, layout  # noqa: E402
 
-BIRU_MANAJER = "#2563EB"
+BIRU_MANAJER = layout.KARAKTER["mage"]["baju"]  # satu sumber: layout.KARAKTER
 AKSESORI = ("Cape", "Hat", "Helmet", "Quiver", "BearHat", "Mask", "Icosphere")
 
 
@@ -34,10 +34,11 @@ def hex_ke_rgba(h: str) -> tuple[float, float, float, float]:
     return tuple(lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)) + (1.0,)
 
 
-def lepas_aksesori(objek: list) -> list:
+def lepas_aksesori(objek: list, buang: tuple = AKSESORI) -> list:
+    """Hapus mesh yang namanya berisi salah satu kata `buang`; sisanya dikembalikan."""
     sisa = []
     for o in objek:
-        if o.type == "MESH" and any(k in o.name for k in AKSESORI):
+        if o.type == "MESH" and any(k in o.name for k in buang):
             bpy.data.objects.remove(o)
         else:
             sisa.append(o)
