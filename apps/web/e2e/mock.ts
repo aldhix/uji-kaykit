@@ -1,6 +1,10 @@
 import { deflateSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
 import { ATLAS_CONTOH, PERABOT_CONTOH } from '../src/kantor/contoh';
+import type { Atlas } from '../src/types/sprite';
+
+/** Batas tunggu sprite selesai dimuat: 18 sheet + WebGL perangkat lunak, terukur 5–11 detik saat 4 test paralel. */
+export const TUNGGU_MUAT = { timeout: 30_000 };
 
 // Peta CRC32 untuk penulis PNG kecil (tanpa dependensi).
 const TABEL = Array.from({ length: 256 }, (_, n) => {
@@ -46,20 +50,28 @@ export function buatPng(jumlah: number, lebar: number, tinggi: number, warna: [n
   ]);
 }
 
+/** Salinan atlas contoh kontrak; `tanpa` = nama gerakan yang dihapus (menguji atlas tidak lengkap). */
+function atlasMock(tanpa?: string): unknown {
+  const salin = JSON.parse(JSON.stringify(ATLAS_CONTOH)) as { gerakan: Record<string, unknown> };
+  if (tanpa) delete salin.gerakan[tanpa];
+  return salin;
+}
+
 /** Mock data sprite: JSON sesuai Kontrak data di plan + PNG buatan sendiri. `atlasGagal` → atlas.json 404. */
-export async function mockSprite(page: Page, opsi: { atlasGagal?: boolean; tahanPng?: Promise<void> } = {}): Promise<void> {
+export async function mockSprite(page: Page, opsi: { atlasGagal?: boolean; tahanPng?: Promise<void>; tanpaGerakan?: string } = {}): Promise<void> {
   const cache = new Map<string, Buffer>();
   await page.route('**/sprites/mage/atlas.json', (r) =>
-    opsi.atlasGagal ? r.fulfill({ status: 404, body: 'tidak ada' }) : r.fulfill({ json: ATLAS_CONTOH }),
+    opsi.atlasGagal ? r.fulfill({ status: 404, body: 'tidak ada' }) : r.fulfill({ json: atlasMock(opsi.tanpaGerakan) }),
   );
   await page.route('**/sprites/perabot.json', (r) => r.fulfill({ json: PERABOT_CONTOH }));
   await page.route(/\/sprites\/.*\.png$/, async (r) => {
     await opsi.tahanPng;
     const nama = new URL(r.request().url()).pathname.split('/').pop() ?? '';
-    const gerakan = nama.split('_')[0] ?? '';
-    const g = ATLAS_CONTOH.gerakan[gerakan as keyof typeof ATLAS_CONTOH.gerakan];
-    const mage = g !== undefined;
-    const kunci = mage ? nama : `${gerakan}`;
+    // Nama berkas: <gerakan>_<arah>.png (gerakan bisa memuat garis bawah, mis. angkat_tangan); perabot: meja_*/kursi_*.
+    const gerakan = nama.replace(/_(depan|serong|belakang|samping)\.png$/, '').replace(/\.png$/, '');
+    const g = gerakan in ATLAS_CONTOH.gerakan ? ATLAS_CONTOH.gerakan[gerakan as keyof Atlas['gerakan']] : undefined;
+    const mage = g !== undefined && !nama.startsWith('meja') && !nama.startsWith('kursi');
+    const kunci = mage ? nama : gerakan.split('_')[0] ?? gerakan;
     let png = cache.get(kunci);
     if (!png) {
       if (mage) {

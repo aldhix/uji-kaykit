@@ -50,6 +50,22 @@
       "x": 0.5,
       "y": 0.777
      }
+    },
+    "belakang": {
+     "gambar": "jalan_belakang.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.777
+     }
+    },
+    "samping": {
+     "gambar": "jalan_samping.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.777
+     }
     }
    }
   },
@@ -71,6 +87,110 @@
     },
     "serong": {
      "gambar": "duduk_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    }
+   }
+  },
+  "diam": {
+   "fps": 2.2,
+   "ulang": true,
+   "ukuran_frame": {
+    "w": 512,
+    "h": 512
+   },
+   "arah": {
+    "depan": {
+     "gambar": "diam_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    },
+    "serong": {
+     "gambar": "diam_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    }
+   }
+  },
+  "berpikir": {
+   "fps": 6,
+   "ulang": true,
+   "ukuran_frame": {
+    "w": 512,
+    "h": 512
+   },
+   "arah": {
+    "depan": {
+     "gambar": "berpikir_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    },
+    "serong": {
+     "gambar": "berpikir_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    }
+   }
+  },
+  "angkat_tangan": {
+   "fps": 8,
+   "ulang": true,
+   "ukuran_frame": {
+    "w": 512,
+    "h": 512
+   },
+   "arah": {
+    "depan": {
+     "gambar": "angkat_tangan_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    },
+    "serong": {
+     "gambar": "angkat_tangan_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    }
+   }
+  },
+  "selebrasi": {
+   "fps": 10,
+   "ulang": true,
+   "ukuran_frame": {
+    "w": 512,
+    "h": 512
+   },
+   "arah": {
+    "depan": {
+     "gambar": "selebrasi_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    },
+    "serong": {
+     "gambar": "selebrasi_serong.png",
      "frame": 8,
      "jangkar": {
       "x": 0.5,

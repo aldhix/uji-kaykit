@@ -24,8 +24,11 @@ function ubah(asli: unknown, jalur: string, nilai?: unknown): unknown {
 }
 
 describe('bacaAtlas', () => {
-  it('data valid → objek atlas', () => {
-    expect(bacaAtlas(salin(ATLAS_CONTOH))).toEqual(ATLAS_CONTOH);
+  it('data valid → objek atlas (7 gerakan, jalan 4 arah, gerakan duduk 2 arah)', () => {
+    const a = bacaAtlas(salin(ATLAS_CONTOH));
+    expect(a).toEqual(ATLAS_CONTOH);
+    expect(Object.keys(a?.gerakan ?? {}).sort()).toEqual(['angkat_tangan', 'berpikir', 'diam', 'duduk', 'jalan', 'mengetik', 'selebrasi']);
+    expect(Object.keys(a?.gerakan.jalan.arah ?? {}).sort()).toEqual(['belakang', 'depan', 'samping', 'serong']);
   });
   it('bukan objek / null → null', () => {
     expect(bacaAtlas(null)).toBeNull();
@@ -33,7 +36,7 @@ describe('bacaAtlas', () => {
     expect(bacaAtlas([])).toBeNull();
   });
   it('field kurang → null', () => {
-    for (const j of ['gerakan.duduk', 'gerakan.jalan.arah.serong', 'gerakan.duduk.ukuran_frame', 'gerakan.jalan.arah.depan.gambar', 'px_per_petak']) {
+    for (const j of ['gerakan.duduk', 'gerakan.selebrasi', 'gerakan.diam', 'gerakan.berpikir', 'gerakan.angkat_tangan', 'gerakan.jalan.arah.serong', 'gerakan.jalan.arah.belakang', 'gerakan.jalan.arah.samping', 'gerakan.berpikir.arah.serong', 'gerakan.duduk.ukuran_frame', 'gerakan.jalan.arah.depan.gambar', 'px_per_petak']) {
       expect(bacaAtlas(ubah(ATLAS_CONTOH, j)), j).toBeNull();
     }
   });
@@ -47,7 +50,7 @@ describe('bacaAtlas', () => {
   });
   it('kunci gerakan atau arah di luar daftar diabaikan, kunci wajib tetap harus ada', () => {
     const a = ubah(ATLAS_CONTOH, 'gerakan.lari', ATLAS_CONTOH.gerakan.jalan);
-    expect(Object.keys(bacaAtlas(a)?.gerakan ?? {}).sort()).toEqual(['duduk', 'jalan', 'mengetik']);
+    expect(Object.keys(bacaAtlas(a)?.gerakan ?? {}).sort()).toEqual(['angkat_tangan', 'berpikir', 'diam', 'duduk', 'jalan', 'mengetik', 'selebrasi']);
   });
 });
 

@@ -1,6 +1,6 @@
 import { Application } from '@pixi/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ARAH, GERAKAN, type Arah, type Gerakan } from '../types/sprite';
+import { ARAH, ARAH_JALAN, GERAKAN_DUDUK, type Arah, type Status } from '../types/sprite';
 import { Dunia, type Perintah } from './Dunia';
 import type { SpriteSiap, StatusMuat } from './muat';
 import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
@@ -12,7 +12,7 @@ interface Props {
   perintah: Perintah;
   arah: Arah;
   zoom: number;
-  onStatus: (g: Gerakan) => void;
+  onStatus: (g: Status) => void;
 }
 
 /** Kotak seluruh isi kantor (lantai, Mage, perabot, kedua arah) agar skala otomatis stabil. */
@@ -24,10 +24,13 @@ function kotakIsi(sprite: SpriteSiap): Kotak {
     const rute = buatRute(perabot, a);
     const meja = keLayar({ ...rute.meja, z: 0 }, L);
     const awal = keLayar({ ...rute.awal, z: 0 }, L);
-    for (const g of GERAKAN) {
+    const { jalan } = atlas.gerakan;
+    for (const aj of ARAH_JALAN) {
+      kotak.push(kotakSprite(awal, { w: jalan.ukuran_frame.w * s, h: jalan.ukuran_frame.h * s }, jalan.arah[aj].jangkar));
+    }
+    for (const g of GERAKAN_DUDUK) {
       const { ukuran_frame: u, arah } = atlas.gerakan[g];
-      const ukuran = { w: u.w * s, h: u.h * s };
-      kotak.push(kotakSprite(g === 'jalan' ? awal : meja, ukuran, arah[a].jangkar));
+      kotak.push(kotakSprite(meja, { w: u.w * s, h: u.h * s }, arah[a].jangkar));
     }
     kotak.push(
       kotakSprite(meja, { w: sprite.meja[a].width * s, h: sprite.meja[a].height * s }, perabot.meja[a].jangkar),

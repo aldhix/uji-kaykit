@@ -11,7 +11,10 @@ html, body, #root { margin: 0; height: 100%; }
 .panel-tombol { display: grid; gap: 10px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #e5e7eb; background: #fff; }
 .status-mage { margin: 0; font-size: 1rem; font-weight: 600; }
 .kelompok { display: flex; gap: 8px; align-items: stretch; }
-.kelompok-gerakan .tombol { flex: 1; }
+.kelompok { flex-wrap: wrap; }
+.kelompok-gerakan .tombol { flex: 1 1 calc(33% - 8px); padding: 0 6px; }
+.blok-gerakan { display: grid; gap: 4px; }
+.judul-kelompok { margin: 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; }
 .baris-bawah { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
 .tombol { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 500; color: #1f2937; background: #fff; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; }
 .tombol:hover:not(:disabled):not([aria-pressed='true']) { background: #f3f4f6; }
@@ -21,7 +24,8 @@ html, body, #root { margin: 0; height: 100%; }
 .tombol-ikon { font-size: 1.25rem; padding: 0; }
 .nilai-zoom { min-width: 56px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
 @media (min-width: 720px) {
-  .panel-tombol { grid-template-columns: auto 1fr auto; align-items: center; }
+  .panel-tombol { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; }
+  .status-mage { flex-basis: 100%; }
   .baris-bawah { display: contents; }
-  .kelompok-gerakan .tombol { flex: none; }
+  .kelompok-gerakan .tombol { flex: none; padding: 0 16px; }
 }

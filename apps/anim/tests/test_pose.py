@@ -53,3 +53,17 @@ class TestNilaiDi(unittest.TestCase):
     def test_tulang_yang_tidak_ada_di_kunci_dianggap_nol(self):
         self.assertEqual(pose.nilai_di(self.p, 0)["hand.r"], (0, 0, 0))
         self.assertEqual(pose.nilai_di(self.p, 2)["hand.r"], (0, 0, 10))
+
+
+class TestBerkasPose(unittest.TestCase):
+    """Semua anim/*.json pose F01–F02 terbaca dan memakai klip dasar Sit_Chair_Idle."""
+
+    def test_berkas_pose_valid(self):
+        import json
+        from pathlib import Path
+        folder = Path(__file__).resolve().parents[1] / "anim"
+        for nama in ["mengetik", "berpikir", "angkat_tangan", "selebrasi"]:
+            with self.subTest(nama=nama):
+                data = pose.baca_pose(json.loads((folder / f"{nama}.json").read_text()))
+                self.assertEqual(data["dasar"], "Sit_Chair_Idle")
+                self.assertEqual(data["frame"], 8)

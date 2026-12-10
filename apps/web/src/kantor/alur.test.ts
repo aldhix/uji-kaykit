@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { KECEPATAN_PETAK, LABEL_STATUS, arahJalan, maju, mulai, pilih, selesaiKlip, urutanZ } from './alur';
+import { KECEPATAN_PETAK, LABEL_STATUS, arahJalan, arahRuas, maju, mulai, pilih, selesaiKlip, titikKeliling, urutanZ } from './alur';
+import type { Status } from '../types/sprite';
 import { PERABOT_CONTOH } from './contoh';
 import { buatRute } from './tata';
 
@@ -78,6 +79,94 @@ describe('alur Mage', () => {
   });
 
   it('label status sesuai tabel plan', () => {
-    expect(LABEL_STATUS).toEqual({ jalan: 'Berjalan ke meja', duduk: 'Duduk', mengetik: 'Mengetik' });
+    expect(LABEL_STATUS).toEqual({
+      jalan: 'Berjalan ke meja',
+      keliling: 'Jalan keliling',
+      duduk: 'Duduk',
+      diam: 'Duduk diam',
+      mengetik: 'Mengetik',
+      berpikir: 'Berpikir',
+      angkat_tangan: 'Angkat tangan',
+      selebrasi: 'Selebrasi',
+    });
+  });
+
+  it('gerakan baru di kursi: langsung di meja, tidak berubah sendiri', () => {
+    for (const g of ['diam', 'berpikir', 'angkat_tangan', 'selebrasi'] as const) {
+      const a = pilih(rute, g);
+      expect(a).toMatchObject({ status: g, posisi: rute.meja });
+      expect(selesaiKlip(a)).toBe(a);
+    }
+  });
+});
+
+describe('keliling', () => {
+  const k = rute.kursi;
+  /** Jalankan keliling dengan langkah waktu kecil; catat setiap ruas (arah, cermin) dan posisi akhir. */
+  function jalankan(langkah: number) {
+    let a = pilih(rute, 'keliling');
+    const ruas = [{ arah: a.arahJalan, kiri: a.hadapKiri }];
+    for (let i = 0; i < 100_000 && a.status === 'keliling'; i++) {
+      a = maju(rute, a, langkah);
+      const akhir = ruas[ruas.length - 1];
+      if (a.status === 'keliling' && (akhir?.arah !== a.arahJalan || akhir.kiri !== a.hadapKiri)) ruas.push({ arah: a.arahJalan, kiri: a.hadapKiri });
+    }
+    return { a, ruas };
+  }
+
+  it('titik rute relatif titik kursi: kanan 2,5 → turun 2,5 → kiri 5 → naik 2,5 → kembali', () => {
+    expect(titikKeliling(k)).toEqual([
+      k,
+      { x: k.x + 2.5, y: k.y },
+      { x: k.x + 2.5, y: k.y + 2.5 },
+      { x: k.x - 2.5, y: k.y + 2.5 },
+      { x: k.x - 2.5, y: k.y },
+      k,
+    ]);
+  });
+
+  it('mulai di titik kursi, status keliling, menghadap kanan (samping, tanpa cermin)', () => {
+    expect(pilih(rute, 'keliling')).toMatchObject({ status: 'keliling', posisi: k, arahJalan: 'samping', hadapKiri: false });
+  });
+
+  it('arah per ruas: kanan=samping, turun=depan, kiri=samping cermin, naik=belakang; selesai → duduk di meja', () => {
+    const { a, ruas } = jalankan(0.05);
+    expect(ruas).toEqual([
+      { arah: 'samping', kiri: false },
+      { arah: 'depan', kiri: false },
+      { arah: 'samping', kiri: true },
+      { arah: 'belakang', kiri: false },
+      { arah: 'samping', kiri: false },
+    ]);
+    expect(a).toMatchObject({ status: 'duduk', posisi: rute.meja, hadapKiri: false });
+  });
+
+  it('arahRuas: empat arah gerak → sprite', () => {
+    expect(arahRuas(2.5, 0)).toEqual({ arah: 'samping', kiri: false });
+    expect(arahRuas(-2.5, 0)).toEqual({ arah: 'samping', kiri: true });
+    expect(arahRuas(0, 2.5)).toEqual({ arah: 'depan', kiri: false });
+    expect(arahRuas(0, -2.5)).toEqual({ arah: 'belakang', kiri: false });
+  });
+
+  it('langkah waktu besar tetap melewati titik belok dan berakhir duduk', () => {
+    expect(jalankan(100).a.status).toBe('duduk');
+    const satuLangkah = maju(rute, pilih(rute, 'keliling'), 4);
+    expect(satuLangkah.status).toBe('keliling');
+    expect(satuLangkah.posisi.x).toBeCloseTo(k.x + 2.5, 5);
+    expect(satuLangkah.posisi.y).toBeCloseTo(k.y + 0.7, 5);
+  });
+
+  it('klik terakhir menang: saat keliling, tombol Di kursi → langsung di meja dengan gerakan itu', () => {
+    const tengah = maju(rute, pilih(rute, 'keliling'), 5);
+    expect(tengah.status).toBe('keliling');
+    for (const g of ['duduk', 'diam', 'mengetik', 'berpikir', 'angkat_tangan', 'selebrasi'] as Status[]) {
+      expect(pilih(rute, g)).toMatchObject({ status: g, posisi: rute.meja, ruas: 0 });
+    }
+    expect(pilih(rute, 'keliling').posisi).toEqual(k);
+  });
+
+  it('kedalaman: Mage keliling diurutkan menurut y seperti jalan', () => {
+    const z = urutanZ(pilih(rute, 'keliling'), rute);
+    expect(z.mage).toBeLessThan(z.meja);
   });
 });

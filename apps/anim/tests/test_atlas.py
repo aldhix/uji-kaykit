@@ -22,6 +22,21 @@ class TestAtlas(unittest.TestCase):
         self.assertEqual(baru, {"px_per_petak": 128, "gerakan": {"jalan": {"fps": 10}}})
 
 
+class TestArahGerakan(unittest.TestCase):
+    def test_jalan_empat_arah(self):
+        self.assertEqual(atlas.arah_gerakan("jalan"), ["depan", "serong", "belakang", "samping"])
+
+    def test_gerakan_duduk_dua_arah(self):
+        for g in ["duduk", "mengetik", "diam", "berpikir", "angkat_tangan", "selebrasi"]:
+            self.assertEqual(atlas.arah_gerakan(g), ["depan", "serong"])
+
+    def test_samping_hadap_kanan_belakang_membelakangi(self):
+        self.assertEqual(atlas.DERAJAT_ARAH, {"depan": 0, "serong": 40, "belakang": 180, "samping": 90})
+
+    def test_tujuh_gerakan(self):
+        self.assertEqual(atlas.GERAKAN, ["jalan", "duduk", "mengetik", "diam", "berpikir", "angkat_tangan", "selebrasi"])
+
+
 class TestMejaKerja(unittest.TestCase):
     def test_titik_duduk_depan(self):
         x, y = atlas.titik_duduk(0)
@@ -34,3 +49,8 @@ class TestMejaKerja(unittest.TestCase):
         r = math.radians(40)
         self.assertAlmostEqual(x, -atlas.MAGE_DUDUK_Y * math.sin(r), places=4)
         self.assertAlmostEqual(y, -atlas.MAGE_DUDUK_Y * math.cos(r), places=4)
+
+
+class TestBatasSheet(unittest.TestCase):
+    def test_sheet_512_maks_8_frame(self):
+        self.assertEqual(atlas.LEBAR_SHEET_MAX // 512, 8)

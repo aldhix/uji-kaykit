@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { mockSprite } from './mock';
+import { TUNGGU_MUAT, mockSprite } from './mock';
 
 function catatGalat(page: Page): string[] {
   const galat: string[] = [];
@@ -10,6 +10,9 @@ function catatGalat(page: Page): string[] {
   return galat;
 }
 
+// Render WebGL perangkat lunak lambat saat test paralel (muat sprite s.d. ±11 detik).
+test.beforeEach(() => test.setTimeout(90_000));
+
 test('alur utama: Berjalan → Duduk → Mengetik tanpa error konsol', async ({ page }, info) => {
   const galat = catatGalat(page);
   await mockSprite(page);
@@ -17,8 +20,8 @@ test('alur utama: Berjalan → Duduk → Mengetik tanpa error konsol', async ({ 
   await expect(page.getByRole('heading', { name: 'Uji KayKit' })).toBeVisible();
   await expect(page.getByTestId('kantor').locator('canvas')).toBeVisible();
   const status = page.getByRole('status');
-  await expect(status).toHaveText('Berjalan ke meja');
-  await expect(page.getByRole('button', { name: 'Jalan' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(status).toHaveText('Berjalan ke meja', TUNGGU_MUAT);
+  await expect(page.getByRole('button', { name: 'Jalan ke meja' })).toHaveAttribute('aria-pressed', 'true');
   await expect(status).toHaveText('Duduk', { timeout: 10_000 });
   await expect(status).toHaveText('Mengetik', { timeout: 10_000 });
   await expect(page.getByRole('button', { name: 'Mengetik' })).toHaveAttribute('aria-pressed', 'true');
@@ -71,17 +74,17 @@ test('memuat: "Memuat sprite…" tampil, tombol gerakan nonaktif sampai gambar s
   await mockSprite(page, { tahanPng: new Promise<void>((r) => (lepas = r)) });
   await page.goto('/');
   await expect(page.getByRole('status')).toHaveText('Memuat sprite…');
-  await expect(page.getByRole('button', { name: 'Duduk' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Duduk', exact: true })).toBeDisabled();
   lepas();
-  await expect(page.getByRole('status')).toHaveText('Berjalan ke meja');
-  await expect(page.getByRole('button', { name: 'Duduk' })).toBeEnabled();
+  await expect(page.getByRole('status')).toHaveText('Berjalan ke meja', TUNGGU_MUAT);
+  await expect(page.getByRole('button', { name: 'Duduk', exact: true })).toBeEnabled();
 });
 
 test('halaman ditinggal: animasi dilepas tanpa error', async ({ page }) => {
   const galat = catatGalat(page);
   await mockSprite(page);
   await page.goto('/');
-  await expect(page.getByRole('status')).toHaveText('Berjalan ke meja');
+  await expect(page.getByRole('status')).toHaveText('Berjalan ke meja', TUNGGU_MUAT);
   await page.goto('about:blank');
   await page.waitForLoadState();
   expect(galat).toEqual([]);

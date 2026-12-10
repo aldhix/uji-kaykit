@@ -1,6 +1,6 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import { useEffect, useState } from 'react';
-import { ARAH, GERAKAN, type Arah, type Atlas, type Gerakan, type Perabot } from '../types/sprite';
+import { ARAH, ARAH_JALAN, GERAKAN_DUDUK, type Arah, type ArahJalan, type Atlas, type GerakanDuduk, type Perabot } from '../types/sprite';
 import { bacaAtlas, bacaPerabot } from './atlas';
 
 const DASAR = '/sprites/';
@@ -10,7 +10,7 @@ const DASAR_MAGE = `${DASAR}mage/`;
 export interface SpriteSiap {
   atlas: Atlas;
   perabot: Perabot;
-  frame: Record<Gerakan, Record<Arah, Texture[]>>;
+  frame: { jalan: Record<ArahJalan, Texture[]> } & Record<GerakanDuduk, Record<Arah, Texture[]>>;
   meja: Record<Arah, Texture>;
   kursi: Record<Arah, Texture>;
 }
@@ -33,16 +33,20 @@ export async function muatSprite(): Promise<SpriteSiap> {
   const perabot = bacaPerabot(await ambilJson(`${DASAR}perabot.json`));
   if (!atlas || !perabot) throw new Error('atlas/perabot tidak valid');
 
-  const frame = {} as SpriteSiap['frame'];
   const tugas: Promise<void>[] = [];
-  for (const g of GERAKAN) {
-    frame[g] = {} as Record<Arah, Texture[]>;
-    for (const a of ARAH) {
-      const { w, h } = atlas.gerakan[g].ukuran_frame;
-      const info = atlas.gerakan[g].arah[a];
-      tugas.push(Assets.load<Texture>(DASAR_MAGE + info.gambar).then((t) => void (frame[g][a] = potongSheet(t, info.frame, w, h))));
+  const muatFrame = <A extends string>(g: { ukuran_frame: { w: number; h: number }; arah: Record<A, { gambar: string; frame: number }> }, daftar: readonly A[]) => {
+    const hasil = {} as Record<A, Texture[]>;
+    const { w, h } = g.ukuran_frame;
+    for (const a of daftar) {
+      const info = g.arah[a];
+      tugas.push(Assets.load<Texture>(DASAR_MAGE + info.gambar).then((t) => void (hasil[a] = potongSheet(t, info.frame, w, h))));
     }
-  }
+    return hasil;
+  };
+  const jalan = muatFrame(atlas.gerakan.jalan, ARAH_JALAN);
+  const duduk = {} as Record<GerakanDuduk, Record<Arah, Texture[]>>;
+  for (const g of GERAKAN_DUDUK) duduk[g] = muatFrame(atlas.gerakan[g], ARAH);
+  const frame = { jalan, ...duduk };
   const meja = {} as Record<Arah, Texture>;
   const kursi = {} as Record<Arah, Texture>;
   for (const a of ARAH) {

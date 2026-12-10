@@ -1,7 +1,9 @@
-"""F01 Gerbang: render Mage jalan/duduk/mengetik × depan/serong + meja/kursi, sheet + atlas + GIF.
+"""Render Mage: jalan × 4 arah, gerakan duduk × depan/serong, + meja/kursi, sheet + atlas + GIF (F01–F02).
 
-Pemakaian: apps/anim/run.sh gerbang [jalan|duduk|mengetik ...]  (tanpa argumen = semua)
+Pemakaian: apps/anim/run.sh gerbang [jalan|duduk|mengetik|diam|berpikir|angkat_tangan|selebrasi ...]  (tanpa argumen = semua)
+Pose buatan sendiri: anim/<gerakan>.json di atas Sit_Chair_Idle.
 """
+import functools
 import json
 import math
 import sys
@@ -16,12 +18,13 @@ from scripts import adegan, atlas, kamera, pose  # noqa: E402
 
 EKSTRAK, OUT = adegan.argumen()
 ANIM = Path(__file__).resolve().parents[1]
-GERAKAN = [g for g in sys.argv[sys.argv.index("--") + 3:]] or ["jalan", "duduk", "mengetik"]
+GERAKAN = [g for g in sys.argv[sys.argv.index("--") + 3:]] or atlas.GERAKAN
 MAGE = EKSTRAK / "KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb"
 RIG = EKSTRAK / "KayKit_Character_Animations_1.1_SOURCE/Animations/gltf/Rig_Medium"
 FURN = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/gltf"
 SPRITES = OUT / "sprites"
-ARAH = {"depan": 0, "serong": 40}
+ARAH = atlas.DERAJAT_ARAH
+ARAH_PERABOT = ("depan", "serong")
 N_FRAME = 8
 FPS_BLENDER = 24
 # Meja kerja: karakter di belakang meja (+Y) menghadap kamera; layar monitor menghadap kursi.
@@ -172,8 +175,9 @@ def render_duduk(arah: str) -> dict:
     return {"fps": fps, "jangkar": kamera.jangkar(TARGET_MEJA, (0, 0, 0), 512, 512)}
 
 
-def render_mengetik(arah: str) -> dict:
-    data = pose.baca_pose(json.loads((ANIM / "anim" / "mengetik.json").read_text()))
+def render_pose(gerakan: str, arah: str) -> dict:
+    """Gerakan duduk buatan sendiri: anim/<gerakan>.json (rotasi tambahan di atas klip dasar)."""
+    data = pose.baca_pose(json.loads((ANIM / "anim" / f"{gerakan}.json").read_text()))
     s = Set(dengan_perabot=True)
     siapkan_duduk(s, arah)
     s.arm.location.z = atlas.MAGE_ANGKAT_Z
@@ -182,9 +186,26 @@ def render_mengetik(arah: str) -> dict:
     for i in range(data["frame"]):
         pose_klip(s, aksi, aksi.frame_range[0] + 1)
         tambah_rotasi(s, pose.nilai_di(data, i))
-        berkas.append(render_frame("mengetik", arah, i))
-    sheet_dan_gif("mengetik", arah, berkas, data["fps"])
+        berkas.append(render_frame(gerakan, arah, i))
+    sheet_dan_gif(gerakan, arah, berkas, data["fps"])
     return {"fps": data["fps"], "jangkar": kamera.jangkar(TARGET_MEJA, (0, 0, 0), 512, 512), "frame": data["frame"]}
+
+
+def render_diam(arah: str) -> dict:
+    """Duduk diam = klip bawaan Sit_Chair_Idle, berulang."""
+    s = Set(dengan_perabot=True)
+    siapkan_duduk(s, arah)
+    s.arm.location.z = atlas.MAGE_ANGKAT_Z
+    aksi = s.klip["Sit_Chair_Idle"]
+    detik = (aksi.frame_range[1] - aksi.frame_range[0]) / FPS_BLENDER
+    n = min(round(detik * 8), atlas.LEBAR_SHEET_MAX // 512)  # sheet ≤ 4096 px (batas tekstur WebGL HP)
+    berkas = []
+    for i, f in enumerate(frame_klip(aksi, n, berulang=True)):
+        pose_klip(s, aksi, f)
+        berkas.append(render_frame("diam", arah, i))
+    fps = round(n / detik, 1)
+    sheet_dan_gif("diam", arah, berkas, fps)
+    return {"fps": fps, "jangkar": kamera.jangkar(TARGET_MEJA, (0, 0, 0), 512, 512), "frame": n}
 
 
 def render_perabot() -> None:
@@ -192,7 +213,8 @@ def render_perabot() -> None:
     adegan.kamera_52(0, Vector(TARGET_MEJA), 512, 512)
     jangkar = kamera.jangkar(TARGET_MEJA, (0, 0, 0), 512, 512)
     isi = {"meja": {}, "kursi": {}, "titik_duduk": {}}
-    for arah, derajat in ARAH.items():
+    for arah in ARAH_PERABOT:
+        derajat = ARAH[arah]
         for nama, sembunyi in (("meja", ("Kursi",)), ("kursi", ("Meja",))):
             s.atur(derajat, holdout=False, tampil_mage=False, sembunyi=sembunyi)
             adegan.render(SPRITES / f"{nama}_{arah}.png")
@@ -208,12 +230,13 @@ def catat_waktu(gerakan: str, detik: float, ok: bool) -> None:
     data = json.loads(p.read_text()) if p.exists() else {}
     data[gerakan] = {"detik": round(detik, 1), "ok": ok, "kapan": time.strftime("%Y-%m-%d %H:%M")}
     p.write_text(json.dumps(data, indent=1))
-    baris = ["# Waktu render (F01)", "", "| Tahap | Detik | ✓/✗ | Kapan |", "|---|---|---|---|"]
+    baris = ["# Waktu render", "", "| Tahap | Detik | ✓/✗ | Kapan |", "|---|---|---|---|"]
     baris += [f"| {k} | {v['detik']} | {'✓' if v['ok'] else '✗'} | {v['kapan']} |" for k, v in data.items()]
     (OUT / "waktu.md").write_text("\n".join(baris) + "\n")
 
 
-RENDER = {"jalan": render_jalan, "duduk": render_duduk, "mengetik": render_mengetik}
+RENDER = {"jalan": render_jalan, "duduk": render_duduk, "diam": render_diam,
+          **{g: functools.partial(render_pose, g) for g in ("mengetik", "berpikir", "angkat_tangan", "selebrasi")}}
 SPRITES.mkdir(parents=True, exist_ok=True)
 t = time.time()
 render_perabot()
@@ -222,7 +245,7 @@ p_atlas = SPRITES / "mage" / "atlas.json"
 for g in GERAKAN:
     t = time.time()
     isi_arah = {}
-    for arah in ARAH:
+    for arah in atlas.arah_gerakan(g):
         hasil = RENDER[g](arah)
         isi_arah[arah] = atlas.entri_arah(g, arah, hasil.get("frame", N_FRAME), hasil["jangkar"])
     lebar = 256 if g == "jalan" else 512
