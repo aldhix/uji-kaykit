@@ -4,7 +4,7 @@ export interface Jangkar {
   y: number;
 }
 
-const BAWAH_TENGAH: Jangkar = { x: 0.5, y: 1 };
+export const BAWAH_TENGAH: Jangkar = { x: 0.5, y: 1 };
 
 function angka(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);

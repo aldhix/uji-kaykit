@@ -1,7 +1,7 @@
 import { Application, extend } from '@pixi/react';
 import { Assets, Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { bacaJangkar, type Jangkar } from './jangkar';
+import { BAWAH_TENGAH, bacaJangkar, type Jangkar } from './jangkar';
 import { LEBAR_PETAK_PX, keLayar, tinggiPetak, urutanKedalaman } from './proyeksi';
 
 extend({ Container, Graphics, Sprite });
@@ -14,7 +14,8 @@ const URL_MEJA_JANGKAR = '/sprites/meja.json';
 export function Kantor() {
   const wadah = useRef<HTMLDivElement>(null);
   const [mejaTekstur, setMejaTekstur] = useState<Texture | null>(null);
-  const [mejaJangkar, setMejaJangkar] = useState<Jangkar>({ x: 0.5, y: 1 });
+  const [mejaJangkar, setMejaJangkar] = useState<Jangkar>(BAWAH_TENGAH);
+  const [mejaGagal, setMejaGagal] = useState(false);
   const [ukuran, setUkuran] = useState({ lebar: 0, tinggi: 0 });
 
   useEffect(() => {
@@ -33,11 +34,15 @@ export function Kantor() {
       fetch(URL_MEJA_JANGKAR)
         .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
         .catch(() => null),
-    ]).then(([t, j]) => {
-      if (batal) return;
-      setMejaJangkar(bacaJangkar(j));
-      setMejaTekstur(t);
-    });
+    ])
+      .then(([t, j]) => {
+        if (batal) return;
+        setMejaJangkar(bacaJangkar(j));
+        setMejaTekstur(t);
+      })
+      .catch(() => {
+        if (!batal) setMejaGagal(true);
+      });
     return () => {
       batal = true;
     };
@@ -66,6 +71,11 @@ export function Kantor() {
           )}
         </pixiContainer>
       </Application>
+      {mejaGagal && (
+        <p role="alert" className="pesan-gagal">
+          Gambar meja gagal dimuat. Muat ulang halaman.
+        </p>
+      )}
     </div>
   );
 }
