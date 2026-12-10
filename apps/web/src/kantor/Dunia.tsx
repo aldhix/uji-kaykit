@@ -1,8 +1,8 @@
 import { extend, useTick } from '@pixi/react';
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import type { Arah, Gerakan } from '../types/sprite';
-import { maju, pilih, selesaiKlip, urutanZ, type Alur } from './alur';
+import type { Arah, Status, Titik } from '../types/sprite';
+import { berjalan, maju, pilih, selesaiKlip, urutanZ, type Alur } from './alur';
 import { Karakter } from './Karakter';
 import type { SpriteSiap } from './muat';
 import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
@@ -11,7 +11,7 @@ import { LANTAI_PETAK, buatRute } from './tata';
 extend({ Container, Graphics, Sprite });
 
 export interface Perintah {
-  gerakan: Gerakan;
+  gerakan: Status;
   /** Naik tiap klik, agar klik gerakan yang sama mengulang dari awal. */
   nomor: number;
 }
@@ -23,9 +23,30 @@ interface Props {
   skala: number;
   layar: { lebar: number; tinggi: number };
   pusat: { x: number; y: number };
-  onStatus: (g: Gerakan) => void;
+  onStatus: (g: Status) => void;
   /** Elemen DOM yang diberi atribut data-jangkar (posisi jangkar Mage, koordinat dunia sebelum zoom). */
   penandaRef: RefObject<HTMLElement | null>;
+}
+
+interface SpriteDipakai {
+  frame: Texture[];
+  fps: number;
+  ulang: boolean;
+  jangkar: Titik;
+  /** Berubah saat sprite berganti (arah jalan, cermin) agar Karakter dibuat ulang. */
+  kunci: string;
+}
+
+/** Sprite untuk keadaan sekarang: jalan/keliling = sprite jalan menurut arah ruas; lainnya = sprite duduk menurut arah tampilan. */
+function pilihSprite(sprite: SpriteSiap, alur: Alur, arah: Arah): SpriteDipakai {
+  const { atlas, frame } = sprite;
+  if (berjalan(alur.status)) {
+    const g = atlas.gerakan.jalan;
+    const a = alur.arahJalan;
+    return { frame: frame.jalan[a], fps: g.fps, ulang: g.ulang, jangkar: g.arah[a].jangkar, kunci: `${a}-${alur.hadapKiri}` };
+  }
+  const g = atlas.gerakan[alur.status];
+  return { frame: frame[alur.status][arah], fps: g.fps, ulang: g.ulang, jangkar: g.arah[arah].jangkar, kunci: arah };
 }
 
 /** Isi dunia PixiJS: lantai, kursi, Mage, meja. Urutan kedalaman menurut y petak. */
@@ -86,7 +107,7 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
     const lama = alurRef.current;
     const baru = maju(ruteRef.current, lama, Math.min(t.deltaMS, 100) / 1000);
     if (baru === lama) return;
-    if (baru.status !== lama.status) ganti(baru);
+    if (baru.status !== lama.status || baru.ruas !== lama.ruas) ganti(baru);
     else {
       alurRef.current = baru;
       taruh(baru);
@@ -103,9 +124,7 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
   }, []);
 
   const s = L / atlas.px_per_petak;
-  const gerakan = atlas.gerakan[alur.status];
-  const arahSprite = alur.status === 'jalan' ? alur.arahJalan : arah;
-  const info = gerakan.arah[arahSprite];
+  const { frame, fps, ulang, jangkar, kunci } = pilihSprite(sprite, alur, arah);
   const mejaPos = keLayar({ ...rute.meja, z: 0 }, L);
   const mx = Math.round(mejaPos.x);
   const my = Math.round(mejaPos.y);
@@ -129,11 +148,11 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
         roundPixels
       />
       <Karakter
-        key={`${alur.status}-${perintah.nomor}-${arahSprite}`}
-        frame={sprite.frame[alur.status][arahSprite]}
-        fps={gerakan.fps}
-        ulang={gerakan.ulang}
-        jangkar={info.jangkar}
+        key={`${alur.status}-${perintah.nomor}-${kunci}`}
+        frame={frame}
+        fps={fps}
+        ulang={ulang}
+        jangkar={jangkar}
         skala={s}
         cermin={alur.hadapKiri}
         onSelesai={() => ganti(selesaiKlip(alurRef.current))}

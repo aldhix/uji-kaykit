@@ -4,15 +4,14 @@ import json
 import sys
 from pathlib import Path
 
-GERAKAN = ["jalan", "duduk", "mengetik"]
-ARAH = ["depan", "serong"]
+from scripts.atlas import GERAKAN, arah_gerakan
 
 
 def buat_html(waktu: dict, gif: set[str], gerakan: list[str]) -> str:
     kartu = []
     for g in gerakan:
         w = waktu.get(g, {})
-        for a in ARAH:
+        for a in arah_gerakan(g):
             nama = f"{g}_{a}.gif"
             ok = nama in gif and w.get("ok", False)
             gambar = f'<img src="gif/{nama}" alt="{g} {a}">' if nama in gif else "<p>Belum dirender</p>"

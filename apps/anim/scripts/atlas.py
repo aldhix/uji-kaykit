@@ -10,6 +10,15 @@ KURSI_Y = 0.85
 MAGE_DUDUK_Y = KURSI_Y + 0.05 - 0.397  # pinggul klip Sit_Chair_* bergeser 0,397 ke belakang dari akar
 MAGE_ANGKAT_Z = 0.22
 
+GERAKAN = ["jalan", "duduk", "mengetik", "diam", "berpikir", "angkat_tangan", "selebrasi"]
+# Putaran set (derajat Z). Mage menghadap kamera di 0; samping = hadap kanan layar (kiri = cermin di web).
+DERAJAT_ARAH = {"depan": 0, "serong": 40, "belakang": 180, "samping": 90}
+
+
+def arah_gerakan(gerakan: str) -> list[str]:
+    """Arah yang dirender: jalan 4 arah, gerakan duduk hanya depan + serong."""
+    return list(DERAJAT_ARAH) if gerakan == "jalan" else ["depan", "serong"]
+
 
 def kotak_frame(jumlah: int, w: int, h: int) -> list[tuple[int, int]]:
     return [(i * w, 0) for i in range(jumlah)]

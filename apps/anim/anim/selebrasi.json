@@ -1,0 +1,9 @@
+{
+  "dasar": "Sit_Chair_Idle",
+  "frame": 8,
+  "fps": 10,
+  "kunci": [
+    {"frame": 0, "tulang": {"upperarm.r": [52, 0, -131], "upperarm.l": [47, 0, 113], "lowerarm.r": [0, 0, 10], "lowerarm.l": [0, 0, -10], "head": [-10, 0, 0]}},
+    {"frame": 4, "tulang": {"upperarm.r": [61, 0, -105], "upperarm.l": [49, 0, 88], "lowerarm.r": [0, 0, 45], "lowerarm.l": [0, 0, -45], "head": [0, 0, 0]}}
+  ]
+}

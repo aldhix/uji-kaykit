@@ -1,4 +1,4 @@
-import { ARAH, type UkuranFrame, GERAKAN, type Arah, type ArahAtlas, type Atlas, type GambarPerabot, type Gerakan, type GerakanAtlas, type Perabot, type PerabotArah, type Titik } from '../types/sprite';
+import { ARAH, ARAH_JALAN, GERAKAN_DUDUK, type Arah, type ArahAtlas, type Atlas, type GambarPerabot, type GerakanAtlas, type Perabot, type PerabotArah, type Titik, type UkuranFrame } from '../types/sprite';
 
 type Rekaman = Record<string, unknown>;
 
@@ -42,30 +42,35 @@ function arahAtlas(v: unknown): ArahAtlas | null {
   return jangkar ? { gambar: r.gambar, frame: r.frame, jangkar } : null;
 }
 
-function gerakanAtlas(v: unknown): GerakanAtlas | null {
+/** Gerakan dengan semua arah di `daftarArah` wajib ada; kurang satu → null. */
+function gerakanAtlas<A extends string>(v: unknown, daftarArah: readonly A[]): GerakanAtlas<A> | null {
   const r = rekaman(v);
   const arahMentah = rekaman(r?.arah);
   const ukuran = ukuranFrame(r?.ukuran_frame);
   if (!r || !arahMentah || !ukuran || !positif(r.fps) || typeof r.ulang !== 'boolean') return null;
-  const depan = arahAtlas(arahMentah.depan);
-  const serong = arahAtlas(arahMentah.serong);
-  return depan && serong ? { fps: r.fps, ulang: r.ulang, ukuran_frame: ukuran, arah: { depan, serong } } : null;
+  const arah = {} as Record<A, ArahAtlas>;
+  for (const a of daftarArah) {
+    const info = arahAtlas(arahMentah[a]);
+    if (!info) return null;
+    arah[a] = info;
+  }
+  return { fps: r.fps, ulang: r.ulang, ukuran_frame: ukuran, arah };
 }
 
-/** Membaca atlas.json sesuai kontrak; field kurang atau angka tidak valid → null. */
+/** Membaca atlas.json sesuai kontrak; gerakan/arah wajib kurang atau angka tidak valid → null. */
 export function bacaAtlas(data: unknown): Atlas | null {
   const r = rekaman(data);
   const gerakanMentah = rekaman(r?.gerakan);
   if (!r || !gerakanMentah || !positif(r.px_per_petak)) return null;
-  const hasil: Partial<Record<Gerakan, GerakanAtlas>> = {};
-  for (const nama of GERAKAN) {
-    const g = gerakanAtlas(gerakanMentah[nama]);
+  const jalan = gerakanAtlas(gerakanMentah.jalan, ARAH_JALAN);
+  if (!jalan) return null;
+  const duduk = {} as Record<(typeof GERAKAN_DUDUK)[number], GerakanAtlas<Arah>>;
+  for (const nama of GERAKAN_DUDUK) {
+    const g = gerakanAtlas(gerakanMentah[nama], ARAH);
     if (!g) return null;
-    hasil[nama] = g;
+    duduk[nama] = g;
   }
-  const { jalan, duduk, mengetik } = hasil;
-  if (!jalan || !duduk || !mengetik) return null;
-  return { px_per_petak: r.px_per_petak, gerakan: { jalan, duduk, mengetik } };
+  return { px_per_petak: r.px_per_petak, gerakan: { jalan, ...duduk } };
 }
 
 function gambarPerabot(v: unknown): GambarPerabot | null {

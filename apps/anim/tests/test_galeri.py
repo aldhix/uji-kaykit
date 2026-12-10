@@ -15,6 +15,15 @@ class TestGaleri(unittest.TestCase):
         self.assertIn("duduk · depan", html)  # belum dirender → ✗
         self.assertIn("✗", html)
 
+    def test_jalan_empat_arah_duduk_dua_arah(self):
+        html = galeri.buat_html({}, set(), ["jalan", "berpikir"])
+        for label in ["jalan · belakang", "jalan · samping", "berpikir · serong"]:
+            self.assertIn(label, html)
+        self.assertNotIn("berpikir · belakang", html)
+
+    def test_semua_gerakan_bawaan(self):
+        self.assertEqual(galeri.GERAKAN[-1], "selebrasi")
+
     def test_tulis_berkas(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
