@@ -1,0 +1,8 @@
+:root { font-family: system-ui, sans-serif; color: #1f2937; }
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+.halaman { display: flex; flex-direction: column; height: 100dvh; }
+.bar-atas { padding: 8px 16px; border-bottom: 1px solid #e5e7eb; }
+.bar-atas h1 { margin: 0; font-size: 1rem; }
+.area-kanvas { flex: 1; min-height: 0; position: relative; background: #f3f4f6; }
+.panel-tombol { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 16px; border-top: 1px solid #e5e7eb; min-height: 8px; }
