@@ -34,6 +34,11 @@ test('Serong + Zoom 2×: label dan arah berubah, jangkar tidak bergeser', async 
   await expect(page.getByRole('status')).toHaveText('Mengetik');
   await expect(kantor).toHaveAttribute('data-jangkar', /^-?\d+,-?\d+$/);
   const sebelum = await kantor.getAttribute('data-jangkar');
+  await expect(kantor).toHaveAttribute('data-jangkar-layar', /^-?\d+,-?\d+$/);
+  const [lx1, ly1] = ((await kantor.getAttribute('data-jangkar-layar')) ?? '').split(',').map(Number) as [number, number];
+  const kotak = await kantor.boundingBox();
+  const pusatX = (kotak?.width ?? 0) / 2;
+  const pusatY = (kotak?.height ?? 0) / 2;
 
   await page.getByRole('button', { name: 'Serong' }).click();
   await expect(page.getByRole('button', { name: 'Serong' })).toHaveAttribute('aria-pressed', 'true');
@@ -43,6 +48,13 @@ test('Serong + Zoom 2×: label dan arah berubah, jangkar tidak bergeser', async 
   await expect(page.getByRole('button', { name: 'Perbesar' })).toBeDisabled();
   await expect(page.getByRole('status')).toHaveText('Mengetik');
   expect(await kantor.getAttribute('data-jangkar')).toBe(sebelum);
+  // Zoom 1× → 2× memperbesar jarak jangkar dari titik tengah kanvas persis 2 kali (toleransi pembulatan 2 px).
+  await expect
+    .poll(async () => {
+      const [x2, y2] = ((await kantor.getAttribute('data-jangkar-layar')) ?? '').split(',').map(Number) as [number, number];
+      return Math.max(Math.abs(x2 - (pusatX + (lx1 - pusatX) * 2)), Math.abs(y2 - (pusatY + (ly1 - pusatY) * 2)));
+    })
+    .toBeLessThanOrEqual(2);
 });
 
 test('atlas 404: pesan gagal tampil', async ({ page }) => {
@@ -52,4 +64,25 @@ test('atlas 404: pesan gagal tampil', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('alert')).toHaveText('Sprite karakter gagal dimuat. Muat ulang halaman.');
   expect(kesalahanHalaman).toEqual([]);
+});
+
+test('memuat: "Memuat sprite…" tampil, tombol gerakan nonaktif sampai gambar siap', async ({ page }) => {
+  let lepas: () => void = () => undefined;
+  await mockSprite(page, { tahanPng: new Promise<void>((r) => (lepas = r)) });
+  await page.goto('/');
+  await expect(page.getByRole('status')).toHaveText('Memuat sprite…');
+  await expect(page.getByRole('button', { name: 'Duduk' })).toBeDisabled();
+  lepas();
+  await expect(page.getByRole('status')).toHaveText('Berjalan ke meja');
+  await expect(page.getByRole('button', { name: 'Duduk' })).toBeEnabled();
+});
+
+test('halaman ditinggal: animasi dilepas tanpa error', async ({ page }) => {
+  const galat = catatGalat(page);
+  await mockSprite(page);
+  await page.goto('/');
+  await expect(page.getByRole('status')).toHaveText('Berjalan ke meja');
+  await page.goto('about:blank');
+  await page.waitForLoadState();
+  expect(galat).toEqual([]);
 });

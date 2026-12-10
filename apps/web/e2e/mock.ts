@@ -47,13 +47,14 @@ export function buatPng(jumlah: number, lebar: number, tinggi: number, warna: [n
 }
 
 /** Mock data sprite: JSON sesuai Kontrak data di plan + PNG buatan sendiri. `atlasGagal` → atlas.json 404. */
-export async function mockSprite(page: Page, opsi: { atlasGagal?: boolean } = {}): Promise<void> {
+export async function mockSprite(page: Page, opsi: { atlasGagal?: boolean; tahanPng?: Promise<void> } = {}): Promise<void> {
   const cache = new Map<string, Buffer>();
   await page.route('**/sprites/mage/atlas.json', (r) =>
     opsi.atlasGagal ? r.fulfill({ status: 404, body: 'tidak ada' }) : r.fulfill({ json: ATLAS_CONTOH }),
   );
   await page.route('**/sprites/perabot.json', (r) => r.fulfill({ json: PERABOT_CONTOH }));
-  await page.route(/\/sprites\/.*\.png$/, (r) => {
+  await page.route(/\/sprites\/.*\.png$/, async (r) => {
+    await opsi.tahanPng;
     const nama = new URL(r.request().url()).pathname.split('/').pop() ?? '';
     const gerakan = nama.split('_')[0] ?? '';
     const g = ATLAS_CONTOH.gerakan[gerakan as keyof typeof ATLAS_CONTOH.gerakan];

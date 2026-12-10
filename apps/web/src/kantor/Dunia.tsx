@@ -37,8 +37,21 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
   const alurRef = useRef<Alur>(pilih(rute, 'jalan'));
   const [alur, setAlur] = useState<Alur>(alurRef.current);
   const wadahMage = useRef<Container>(null);
+  const tampilRef = useRef({ skala, geserX: 0, geserY: 0 });
+  tampilRef.current = {
+    skala,
+    geserX: Math.round(layar.lebar / 2 - pusat.x * skala),
+    geserY: Math.round(layar.tinggi / 2 - pusat.y * skala),
+  };
+  const jangkarRef = useRef({ x: 0, y: 0 });
   const statusRef = useRef(onStatus);
   statusRef.current = onStatus;
+
+  const tulisLayar = useCallback(() => {
+    const { skala: k, geserX, geserY } = tampilRef.current;
+    const { x, y } = jangkarRef.current;
+    penandaRef.current?.setAttribute('data-jangkar-layar', `${Math.round(geserX + x * k)},${Math.round(geserY + y * k)}`);
+  }, [penandaRef]);
 
   const taruh = useCallback((a: Alur) => {
     const w = wadahMage.current;
@@ -48,8 +61,10 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
     const y = Math.round(p.y);
     w.position.set(x, y);
     w.zIndex = urutanZ(a, ruteRef.current).mage;
+    jangkarRef.current = { x, y };
     penandaRef.current?.setAttribute('data-jangkar', `${x},${y}`);
-  }, [penandaRef]);
+    tulisLayar();
+  }, [penandaRef, tulisLayar]);
 
   const ganti = useCallback((a: Alur) => {
     alurRef.current = a;
@@ -63,6 +78,9 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
 
   // Karakter dibuat ulang saat gerakan/arah berganti → posisikan lagi wadah barunya.
   useEffect(() => taruh(alur), [alur, arah, perintah.nomor, taruh]);
+
+  // Zoom atau ukuran layar berubah → posisi jangkar di layar ikut dihitung ulang.
+  useEffect(tulisLayar, [skala, layar, pusat, tulisLayar]);
 
   useTick((t) => {
     const lama = alurRef.current;
@@ -95,8 +113,8 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
 
   return (
     <pixiContainer
-      x={Math.round(layar.lebar / 2 - pusat.x * skala)}
-      y={Math.round(layar.tinggi / 2 - pusat.y * skala)}
+      x={tampilRef.current.geserX}
+      y={tampilRef.current.geserY}
       scale={skala}
       sortableChildren
     >

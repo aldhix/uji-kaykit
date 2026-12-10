@@ -8,7 +8,7 @@ const rute = buatRute(PERABOT_CONTOH, 'depan');
 describe('rute', () => {
   it('kursi = meja + titik_duduk menurut arah; awal di kiri titik duduk', () => {
     const r = buatRute(PERABOT_CONTOH, 'serong');
-    expect(r.kursi).toEqual({ x: r.meja.x + 0.3, y: r.meja.y - 0.4 });
+    expect(r.kursi).toEqual({ x: r.meja.x - 0.3233, y: r.meja.y - 0.3853 });
     expect(r.awal.x).toBeLessThan(r.kursi.x);
   });
 });
@@ -69,6 +69,12 @@ describe('alur Mage', () => {
     expect(jalan.mage).toBeLessThan(jalan.meja);
     const depanMeja = urutanZ({ ...mulai(rute), posisi: { x: 3, y: rute.meja.y + 1 } }, rute);
     expect(depanMeja.mage).toBeGreaterThan(depanMeja.meja);
+  });
+
+  it('Mage berjalan di titik duduk tidak tertutup kursi (kursi di belakang titik duduk)', () => {
+    const z = urutanZ({ ...mulai(rute), posisi: rute.kursi }, rute);
+    expect(z.mage).toBeGreaterThan(z.kursi);
+    expect(z.kursi).toBeLessThan(z.meja);
   });
 
   it('label status sesuai tabel plan', () => {

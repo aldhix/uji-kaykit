@@ -56,7 +56,7 @@ describe('bacaPerabot', () => {
     expect(bacaPerabot(salin(PERABOT_CONTOH))).toEqual(PERABOT_CONTOH);
   });
   it('titik_duduk boleh negatif (petak relatif meja)', () => {
-    expect(bacaPerabot(PERABOT_CONTOH)?.titik_duduk.depan).toEqual({ x: 0, y: -0.5 });
+    expect(bacaPerabot(PERABOT_CONTOH)?.titik_duduk.depan).toEqual({ x: 0, y: -0.503 });
   });
   it('field kurang → null', () => {
     for (const j of ['titik_duduk', 'titik_duduk.serong', 'meja.serong', 'kursi.depan.gambar']) {

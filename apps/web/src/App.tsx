@@ -2,10 +2,12 @@ import { useCallback, useState } from 'react';
 import { PanelTombol } from './components/PanelTombol';
 import type { Perintah } from './kantor/Dunia';
 import { Kantor } from './kantor/Kantor';
+import { useSprite } from './kantor/muat';
 import { ubahZoom } from './kantor/tampilan';
 import type { Arah, Gerakan } from './types/sprite';
 
 export function App() {
+  const muat = useSprite();
   const [perintah, setPerintah] = useState<Perintah>({ gerakan: 'jalan', nomor: 0 });
   const [status, setStatus] = useState<Gerakan>('jalan');
   const [arah, setArah] = useState<Arah>('depan');
@@ -21,9 +23,11 @@ export function App() {
         <h1>Uji KayKit</h1>
       </header>
       <main className="area-kanvas">
-        <Kantor perintah={perintah} arah={arah} zoom={zoom} onStatus={setStatus} />
+        <Kantor muat={muat} perintah={perintah} arah={arah} zoom={zoom} onStatus={setStatus} />
       </main>
       <PanelTombol
+        siap={muat.tahap === 'siap'}
+        memuat={muat.tahap === 'memuat'}
         status={status}
         arah={arah}
         zoom={zoom}

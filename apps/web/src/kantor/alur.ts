@@ -57,11 +57,11 @@ export function selesaiKlip(alur: Alur): Alur {
   return alur.status === 'duduk' ? { ...alur, status: 'mengetik' } : alur;
 }
 
-/** zIndex: kursi < meja < Mage saat duduk/mengetik; Mage berjalan diurutkan menurut y. */
+/** zIndex: kursi (di belakang titik duduk) < meja < Mage saat duduk/mengetik; Mage berjalan diurutkan menurut y. */
 export function urutanZ(alur: Alur, rute: Rute): { kursi: number; meja: number; mage: number } {
   const meja = urutanKedalaman(rute.meja.y);
   return {
-    kursi: meja - 0.01,
+    kursi: urutanKedalaman(rute.kursi.y) - 0.01,
     meja,
     mage: alur.status === 'jalan' ? urutanKedalaman(alur.posisi.y) : meja + 0.01,
   };

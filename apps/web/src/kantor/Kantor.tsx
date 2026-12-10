@@ -2,12 +2,13 @@ import { Application } from '@pixi/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ARAH, GERAKAN, type Arah, type Gerakan } from '../types/sprite';
 import { Dunia, type Perintah } from './Dunia';
-import { useSprite, type SpriteSiap } from './muat';
+import type { SpriteSiap, StatusMuat } from './muat';
 import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
 import { LANTAI_PETAK, buatRute } from './tata';
 import { gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
 
 interface Props {
+  muat: StatusMuat;
   perintah: Perintah;
   arah: Arah;
   zoom: number;
@@ -36,10 +37,9 @@ function kotakIsi(sprite: SpriteSiap): Kotak {
   return gabung(kotak);
 }
 
-/** Kanvas kantor. Atribut data-jangkar = posisi jangkar Mage (koordinat dunia, sebelum zoom). */
-export function Kantor({ perintah, arah, zoom, onStatus }: Props) {
+/** Kanvas kantor. Atribut data-jangkar = posisi jangkar Mage (koordinat dunia, sebelum zoom); data-jangkar-layar = posisi di layar (relatif kanvas, setelah skala dan geser). */
+export function Kantor({ muat, perintah, arah, zoom, onStatus }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
-  const muat = useSprite();
   const [layar, setLayar] = useState({ lebar: 0, tinggi: 0 });
 
   useEffect(() => {
