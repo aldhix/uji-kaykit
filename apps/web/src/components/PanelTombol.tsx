@@ -23,7 +23,7 @@ interface Props {
   onZoom: (arah: 1 | -1) => void;
 }
 
-/** Panel kontrol: status, gerakan (Di kursi), arah, zoom. Semua tombol asli (keyboard jalan), tinggi ≥ 44 px. */
+/** Panel kontrol: status, gerakan (Di kursi), arah, zoom. Semua tombol asli (bisa dipakai lewat keyboard). */
 export function PanelTombol({ siap, memuat, status, arah, zoom, onGerakan, onArah, onZoom }: Props) {
   return (
     <section className="panel-tombol" aria-label="Kontrol Mage">
