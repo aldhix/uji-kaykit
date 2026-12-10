@@ -1,6 +1,6 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import { useEffect, useState } from 'react';
-import { ARAH, ARAH_JALAN, GERAKAN_DUDUK, type Arah, type ArahJalan, type Atlas, type GerakanDuduk, type Perabot } from '../types/sprite';
+import { ARAH, GERAKAN, type Arah, type Atlas, type Gerakan, type GerakanAtlas, type Perabot } from '../types/sprite';
 import { bacaAtlas, bacaPerabot } from './atlas';
 
 const DASAR = '/sprites/';
@@ -10,7 +10,7 @@ const DASAR_MAGE = `${DASAR}mage/`;
 export interface SpriteSiap {
   atlas: Atlas;
   perabot: Perabot;
-  frame: { jalan: Record<ArahJalan, Texture[]> } & Record<GerakanDuduk, Record<Arah, Texture[]>>;
+  frame: Record<Gerakan, Record<Arah, Texture[]>>;
   meja: Record<Arah, Texture>;
   kursi: Record<Arah, Texture>;
 }
@@ -34,19 +34,17 @@ export async function muatSprite(): Promise<SpriteSiap> {
   if (!atlas || !perabot) throw new Error('atlas/perabot tidak valid');
 
   const tugas: Promise<void>[] = [];
-  const muatFrame = <A extends string>(g: { ukuran_frame: { w: number; h: number }; arah: Record<A, { gambar: string; frame: number }> }, daftar: readonly A[]) => {
-    const hasil = {} as Record<A, Texture[]>;
+  const muatFrame = (g: GerakanAtlas) => {
+    const hasil = {} as Record<Arah, Texture[]>;
     const { w, h } = g.ukuran_frame;
-    for (const a of daftar) {
+    for (const a of ARAH) {
       const info = g.arah[a];
       tugas.push(Assets.load<Texture>(DASAR_MAGE + info.gambar).then((t) => void (hasil[a] = potongSheet(t, info.frame, w, h))));
     }
     return hasil;
   };
-  const jalan = muatFrame(atlas.gerakan.jalan, ARAH_JALAN);
-  const duduk = {} as Record<GerakanDuduk, Record<Arah, Texture[]>>;
-  for (const g of GERAKAN_DUDUK) duduk[g] = muatFrame(atlas.gerakan[g], ARAH);
-  const frame = { jalan, ...duduk };
+  const frame = {} as Record<Gerakan, Record<Arah, Texture[]>>;
+  for (const g of GERAKAN) frame[g] = muatFrame(atlas.gerakan[g]);
   const meja = {} as Record<Arah, Texture>;
   const kursi = {} as Record<Arah, Texture>;
   for (const a of ARAH) {

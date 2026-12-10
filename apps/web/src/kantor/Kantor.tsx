@@ -1,10 +1,11 @@
 import { Application } from '@pixi/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ARAH, ARAH_JALAN, GERAKAN_DUDUK, type Arah, type Status } from '../types/sprite';
-import { Dunia, type Perintah } from './Dunia';
+import { ARAH, GERAKAN, type Arah } from '../types/sprite';
+import type { Perintah } from './alur';
+import { Dunia } from './Dunia';
 import type { SpriteSiap, StatusMuat } from './muat';
 import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
-import { LANTAI_PETAK, buatRute } from './tata';
+import { LANTAI_PETAK, MEJA_PETAK } from './tata';
 import { gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
 
 interface Props {
@@ -12,23 +13,16 @@ interface Props {
   perintah: Perintah;
   arah: Arah;
   zoom: number;
-  onStatus: (g: Status) => void;
 }
 
-/** Kotak seluruh isi kantor (lantai, Mage, perabot, kedua arah) agar skala otomatis stabil. */
+/** Kotak seluruh isi kantor (lantai, Mage duduk, perabot, kedua arah) agar skala otomatis stabil. */
 function kotakIsi(sprite: SpriteSiap): Kotak {
   const { atlas, perabot } = sprite;
   const s = L / atlas.px_per_petak;
   const kotak: Kotak[] = [{ x: 0, y: 0, w: LANTAI_PETAK.w * L, h: LANTAI_PETAK.h * tinggiPetak(L) }];
+  const meja = keLayar({ ...MEJA_PETAK, z: 0 }, L);
   for (const a of ARAH) {
-    const rute = buatRute(perabot, a);
-    const meja = keLayar({ ...rute.meja, z: 0 }, L);
-    const awal = keLayar({ ...rute.awal, z: 0 }, L);
-    const { jalan } = atlas.gerakan;
-    for (const aj of ARAH_JALAN) {
-      kotak.push(kotakSprite(awal, { w: jalan.ukuran_frame.w * s, h: jalan.ukuran_frame.h * s }, jalan.arah[aj].jangkar));
-    }
-    for (const g of GERAKAN_DUDUK) {
+    for (const g of GERAKAN) {
       const { ukuran_frame: u, arah } = atlas.gerakan[g];
       kotak.push(kotakSprite(meja, { w: u.w * s, h: u.h * s }, arah[a].jangkar));
     }
@@ -41,7 +35,7 @@ function kotakIsi(sprite: SpriteSiap): Kotak {
 }
 
 /** Kanvas kantor. Atribut data-jangkar = posisi jangkar Mage (koordinat dunia, sebelum zoom); data-jangkar-layar = posisi di layar (relatif kanvas, setelah skala dan geser). */
-export function Kantor({ muat, perintah, arah, zoom, onStatus }: Props) {
+export function Kantor({ muat, perintah, arah, zoom }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const [layar, setLayar] = useState({ lebar: 0, tinggi: 0 });
 
@@ -77,7 +71,6 @@ export function Kantor({ muat, perintah, arah, zoom, onStatus }: Props) {
             skala={skala}
             layar={layar}
             pusat={pusat}
-            onStatus={onStatus}
             penandaRef={wadah}
           />
         )}

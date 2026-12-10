@@ -4,3 +4,4 @@
 - F01 Gerbang **lulus** (owner, 2026-12-10) tanpa revisi: kursi `chair_desk_B` biru, Mage diangkat ke dudukan, holdout meja saat duduk. F02 boleh dimulai.
 - Hanya desktop/laptop (pengecualian aturan "HP dulu" kit): test UI Playwright hanya project `desktop`, tanpa test khusus HP (mis. tombol ≥ 44 px).
 - Kamera baru: ortografis X 55° (35° dari lantai), Z 45°, meja diagonal, monitor ke kamera, karakter membelakangi kamera; 1 meja + 1 karakter penuhi layar laptop; sprite besar + zoom.
+- Fokus gerakan di meja saja: jalan, jalan keliling, dan transisi duduk dihapus; Mage mulai sudah duduk. Diuji: diam, mengetik (penentu lulus), berpikir, angkat tangan, selebrasi.

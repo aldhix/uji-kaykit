@@ -1,6 +1,5 @@
 """Susun atlas.json + tata letak meja kerja (fungsi murni, tanpa bpy). Format = Kontrak data plan F01."""
 import copy
-import math
 
 from scripts import kamera
 
@@ -12,14 +11,15 @@ MAGE_ANGKAT_Z = 0.22
 
 LEBAR_SHEET_MAX = 4096  # batas tekstur WebGL umum di HP
 
-GERAKAN = ["jalan", "duduk", "mengetik", "diam", "berpikir", "angkat_tangan", "selebrasi"]
-# Putaran set (derajat Z). Mage menghadap kamera di 0; samping = hadap kanan layar (kiri = cermin di web).
-DERAJAT_ARAH = {"depan": 0, "serong": 40, "belakang": 180, "samping": 90}
+# Gerakan di meja saja (KEPUTUSAN: jalan dan transisi duduk dihapus; Mage mulai sudah duduk).
+GERAKAN = ["diam", "mengetik", "berpikir", "angkat_tangan", "selebrasi"]
+# Putaran set (derajat Z). Mage menghadap kamera di 0.
+DERAJAT_ARAH = {"depan": 0, "serong": 40}
 
 
 def arah_gerakan(gerakan: str) -> list[str]:
-    """Arah yang dirender: jalan 4 arah, gerakan duduk hanya depan + serong."""
-    return list(DERAJAT_ARAH) if gerakan == "jalan" else ["depan", "serong"]
+    """Arah yang dirender: semua gerakan depan + serong."""
+    return list(DERAJAT_ARAH)
 
 
 def kotak_frame(jumlah: int, w: int, h: int) -> list[tuple[int, int]]:
@@ -34,13 +34,6 @@ def entri_arah(gerakan: str, arah: str, frame: int, jangkar: tuple[float, float]
 def gabung(lama: dict | None, gerakan: str, isi: dict) -> dict:
     """Atlas baru = atlas lama dengan satu gerakan ditimpa (render ulang satu gerakan saja)."""
     baru = copy.deepcopy(lama) if lama else {"px_per_petak": kamera.LEBAR_PETAK_PX, "gerakan": {}}
+    baru["gerakan"] = {g: v for g, v in baru["gerakan"].items() if g in GERAKAN}  # buang gerakan yang sudah dihapus
     baru["gerakan"][gerakan] = isi
     return baru
-
-
-def titik_duduk(azimuth: float) -> tuple[float, float]:
-    """Posisi akar Mage saat duduk, dalam petak relatif pusat meja, setelah set diputar azimuth derajat."""
-    r = math.radians(azimuth)
-    bx, by = -MAGE_DUDUK_Y * math.sin(r), MAGE_DUDUK_Y * math.cos(r)
-    x, y, _ = kamera.blender_ke_petak(bx, by, 0)
-    return x, y
