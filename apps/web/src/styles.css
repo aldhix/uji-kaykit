@@ -14,7 +14,7 @@ html, body, #root { margin: 0; height: 100%; }
 .kelompok-gerakan .tombol { flex: 1; }
 .baris-bawah { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
 .tombol { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 500; color: #1f2937; background: #fff; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; }
-.tombol:hover:not(:disabled) { background: #f3f4f6; }
+.tombol:hover:not(:disabled):not([aria-pressed='true']) { background: #f3f4f6; }
 .tombol:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .tombol[aria-pressed='true'] { background: #2563eb; border-color: #2563eb; color: #fff; }
 .tombol:disabled { opacity: 0.45; cursor: not-allowed; }
