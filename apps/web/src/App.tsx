@@ -2,12 +2,12 @@ import { useCallback, useState } from 'react';
 import { PanelTombol } from './components/PanelTombol';
 import { PERINTAH_AWAL, pilih } from './kantor/alur';
 import { Kantor } from './kantor/Kantor';
-import { useSprite } from './kantor/muat';
+import { useModel } from './kantor/model';
 import { ubahZoom } from './kantor/tampilan';
-import type { Status } from './types/sprite';
+import type { Status } from './types/model';
 
 export function App() {
-  const muat = useSprite();
+  const muat = useModel();
   const [perintah, setPerintah] = useState(PERINTAH_AWAL);
   const [zoom, setZoom] = useState(1);
 
