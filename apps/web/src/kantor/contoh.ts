@@ -7,7 +7,7 @@ function gerakan<A extends string>(nama: string, daftarArah: readonly A[], fps: 
   return { fps, ulang, ukuran_frame: { w: ukuran, h: ukuran }, arah };
 }
 
-const duduk = (nama: string, ulang = true) => gerakan(nama, ARAH, 10, ulang, 512, 0.6865);
+const duduk = (nama: string, ulang = true, fps = 10) => gerakan(nama, ARAH, fps, ulang, 512, 0.6865);
 
 export const ATLAS_CONTOH: Atlas = {
   px_per_petak: 128,
@@ -15,9 +15,9 @@ export const ATLAS_CONTOH: Atlas = {
     jalan: gerakan('jalan', ARAH_JALAN, 10, true, 256, 0.777),
     duduk: duduk('duduk', false),
     mengetik: duduk('mengetik'),
-    diam: duduk('diam'),
-    berpikir: duduk('berpikir'),
-    angkat_tangan: duduk('angkat_tangan'),
+    diam: duduk('diam', true, 2.2),
+    berpikir: duduk('berpikir', true, 6),
+    angkat_tangan: duduk('angkat_tangan', true, 8),
     selebrasi: duduk('selebrasi'),
   },
 };

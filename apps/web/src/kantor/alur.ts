@@ -23,9 +23,6 @@ export interface Alur {
   ruas: number;
 }
 
-/** Perintah dari tombol: gerakan atlas atau `keliling`. */
-export type Perintah = Status;
-
 /** Jarak rute keliling dari titik kursi, petak (kanan, turun, kiri, naik, kembali). */
 export const JARAK_KELILING = { x: 2.5, y: 2.5 };
 
@@ -56,7 +53,7 @@ export function mulai(rute: Rute): Alur {
 }
 
 /** Pilih perintah: jalan = mulai dari titik awal; keliling = mulai di titik kursi; gerakan di kursi = langsung di meja. Klik terakhir menang. */
-export function pilih(rute: Rute, perintah: Perintah): Alur {
+export function pilih(rute: Rute, perintah: Status): Alur {
   const dx = rute.kursi.x - rute.awal.x;
   const arah = arahJalan(dx, rute.kursi.y - rute.awal.y);
   if (perintah === 'jalan') {
