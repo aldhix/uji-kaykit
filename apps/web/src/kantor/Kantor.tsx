@@ -1,47 +1,40 @@
 import { Application } from '@pixi/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ARAH, ARAH_JALAN, GERAKAN_DUDUK, type Arah, type Status } from '../types/sprite';
-import { Dunia, type Perintah } from './Dunia';
+import { GERAKAN } from '../types/sprite';
+import type { Perintah } from './alur';
+import { Dunia } from './Dunia';
 import type { SpriteSiap, StatusMuat } from './muat';
-import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
-import { LANTAI_PETAK, buatRute } from './tata';
+import { LEBAR_PETAK_PX as L, keLayar } from './proyeksi';
+import { MEJA_PETAK } from './tata';
+import { pasangRodaZoom } from './roda';
 import { gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
 
 interface Props {
   muat: StatusMuat;
   perintah: Perintah;
-  arah: Arah;
   zoom: number;
-  onStatus: (g: Status) => void;
+  /** Langkah zoom dari roda mouse (+1 perbesar, −1 perkecil). */
+  onZoom: (arah: 1 | -1) => void;
 }
 
-/** Kotak seluruh isi kantor (lantai, Mage, perabot, kedua arah) agar skala otomatis stabil. */
+/** Kotak seluruh isi (meja, kursi, semua gerakan Mage) agar skala otomatis stabil. */
 function kotakIsi(sprite: SpriteSiap): Kotak {
   const { atlas, perabot } = sprite;
   const s = L / atlas.px_per_petak;
-  const kotak: Kotak[] = [{ x: 0, y: 0, w: LANTAI_PETAK.w * L, h: LANTAI_PETAK.h * tinggiPetak(L) }];
-  for (const a of ARAH) {
-    const rute = buatRute(perabot, a);
-    const meja = keLayar({ ...rute.meja, z: 0 }, L);
-    const awal = keLayar({ ...rute.awal, z: 0 }, L);
-    const { jalan } = atlas.gerakan;
-    for (const aj of ARAH_JALAN) {
-      kotak.push(kotakSprite(awal, { w: jalan.ukuran_frame.w * s, h: jalan.ukuran_frame.h * s }, jalan.arah[aj].jangkar));
-    }
-    for (const g of GERAKAN_DUDUK) {
-      const { ukuran_frame: u, arah } = atlas.gerakan[g];
-      kotak.push(kotakSprite(meja, { w: u.w * s, h: u.h * s }, arah[a].jangkar));
-    }
-    kotak.push(
-      kotakSprite(meja, { w: sprite.meja[a].width * s, h: sprite.meja[a].height * s }, perabot.meja[a].jangkar),
-      kotakSprite(meja, { w: sprite.kursi[a].width * s, h: sprite.kursi[a].height * s }, perabot.kursi[a].jangkar),
-    );
+  const titik = keLayar({ ...MEJA_PETAK, z: 0 }, L);
+  const kotak: Kotak[] = [
+    kotakSprite(titik, { w: sprite.meja.width * s, h: sprite.meja.height * s }, perabot.meja.depan.jangkar),
+    kotakSprite(titik, { w: sprite.kursi.width * s, h: sprite.kursi.height * s }, perabot.kursi.depan.jangkar),
+  ];
+  for (const g of GERAKAN) {
+    const { ukuran_frame: u, arah } = atlas.gerakan[g];
+    kotak.push(kotakSprite(titik, { w: u.w * s, h: u.h * s }, arah.depan.jangkar));
   }
   return gabung(kotak);
 }
 
 /** Kanvas kantor. Atribut data-jangkar = posisi jangkar Mage (koordinat dunia, sebelum zoom); data-jangkar-layar = posisi di layar (relatif kanvas, setelah skala dan geser). */
-export function Kantor({ muat, perintah, arah, zoom, onStatus }: Props) {
+export function Kantor({ muat, perintah, zoom, onZoom }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const [layar, setLayar] = useState({ lebar: 0, tinggi: 0 });
 
@@ -54,6 +47,12 @@ export function Kantor({ muat, perintah, arah, zoom, onStatus }: Props) {
     ukur();
     return () => amati.disconnect();
   }, []);
+
+  // Roda mouse / trackpad = zoom (roda.ts); dilepas saat halaman ditinggal.
+  useEffect(() => {
+    const el = wadah.current;
+    return el ? pasangRodaZoom(el, onZoom) : undefined;
+  }, [onZoom]);
 
   const siap = muat.tahap === 'siap' ? muat.sprite : null;
   const isi = useMemo(() => (siap ? kotakIsi(siap) : null), [siap]);
@@ -73,11 +72,9 @@ export function Kantor({ muat, perintah, arah, zoom, onStatus }: Props) {
           <Dunia
             sprite={siap}
             perintah={perintah}
-            arah={arah}
             skala={skala}
             layar={layar}
             pusat={pusat}
-            onStatus={onStatus}
             penandaRef={wadah}
           />
         )}

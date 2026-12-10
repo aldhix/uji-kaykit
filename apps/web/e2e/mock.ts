@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { ATLAS_CONTOH, PERABOT_CONTOH } from '../src/kantor/contoh';
 import type { Atlas } from '../src/types/sprite';
 
-/** Batas tunggu sprite selesai dimuat: 18 sheet + WebGL perangkat lunak, terukur 5–11 detik saat 4 test paralel. */
+/** Batas tunggu sprite selesai dimuat: 12 sheet + WebGL perangkat lunak, terukur 5–11 detik saat 4 test paralel. */
 export const TUNGGU_MUAT = { timeout: 30_000 };
 
 // Peta CRC32 untuk penulis PNG kecil (tanpa dependensi).
@@ -68,16 +68,17 @@ export async function mockSprite(page: Page, opsi: { atlasGagal?: boolean; tahan
     await opsi.tahanPng;
     const nama = new URL(r.request().url()).pathname.split('/').pop() ?? '';
     // Nama berkas: <gerakan>_<arah>.png (gerakan bisa memuat garis bawah, mis. angkat_tangan); perabot: meja_*/kursi_*.
-    const gerakan = nama.replace(/_(depan|serong|belakang|samping)\.png$/, '').replace(/\.png$/, '');
+    const gerakan = nama.replace(/_depan\.png$/, '').replace(/\.png$/, '');
     const g = gerakan in ATLAS_CONTOH.gerakan ? ATLAS_CONTOH.gerakan[gerakan as keyof Atlas['gerakan']] : undefined;
     const mage = g !== undefined && !nama.startsWith('meja') && !nama.startsWith('kursi');
     const kunci = mage ? nama : gerakan.split('_')[0] ?? gerakan;
     let png = cache.get(kunci);
     if (!png) {
       if (mage) {
-        png = buatPng(g.arah.depan.frame, g.ukuran_frame.w, g.ukuran_frame.h, gerakan === 'jalan' ? [37, 99, 235] : [29, 78, 216]);
+        png = buatPng(g.arah.depan.frame, g.ukuran_frame.w, g.ukuran_frame.h, [29, 78, 216]);
       } else {
-        png = buatPng(1, 512, 512, gerakan === 'meja' ? [146, 105, 60] : [120, 120, 130]);
+        // Ukuran seperti sprite asli (bingkai meja 2048×1792, kursi = bingkai Mage) agar tata letak e2e mewakili.
+        png = gerakan === 'meja' ? buatPng(1, 2048, 1792, [146, 105, 60]) : buatPng(1, 1024, 1536, [120, 120, 130]);
       }
       cache.set(kunci, png);
     }

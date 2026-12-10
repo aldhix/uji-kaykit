@@ -1,33 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { LEBAR_PETAK_PX, SUDUT_KAMERA_DERAJAT, keLayar, tinggiPetak, urutanKedalaman } from './proyeksi';
+import { LEBAR_PETAK_PX, keLayar, urutanKedalaman } from './proyeksi';
 
-// Angka acuan dihitung: sin 52° = 0.7880107536, cos 52° = 0.6156614753.
-// Contoh keLayar di bawah juga dipakai test Python (apps/anim/scripts/kamera.py): harus sama.
-describe('proyeksi petak', () => {
-  it('konstanta', () => {
-    expect(SUDUT_KAMERA_DERAJAT).toBe(52);
-    expect(LEBAR_PETAK_PX).toBe(128);
-  });
-
-  it('tinggiPetak = L * sin 52°', () => {
-    expect(tinggiPetak(128)).toBeCloseTo(100.8654, 3);
-    expect(tinggiPetak(1)).toBeCloseTo(0.7880108, 6);
-  });
-
-  it('keLayar petak (1,1,0) dengan L=128', () => {
-    const p = keLayar({ x: 1, y: 1, z: 0 }, 128);
-    expect(p.x).toBeCloseTo(128, 3);
-    expect(p.y).toBeCloseTo(100.8654, 3);
-  });
-
-  it('keLayar tinggi 1 petak naik ke atas layar (y negatif)', () => {
-    const p = keLayar({ x: 0, y: 0, z: 1 }, 128);
-    expect(p.x).toBeCloseTo(0, 3);
-    expect(p.y).toBeCloseTo(-78.8046, 3);
-  });
-
-  it('urutanKedalaman: y lebih besar = di depan', () => {
-    expect(urutanKedalaman(3)).toBeGreaterThan(urutanKedalaman(2));
-    expect(urutanKedalaman(0)).toBeLessThan(urutanKedalaman(0.5));
+// Titik contoh yang sama dengan test Python (apps/anim/scripts/kamera.py).
+describe('proyeksi petak (X 55°, Z 45°)', () => {
+  const L = 512;
+  const kasus: [string, { x: number; y: number; z: number }, number, number][] = [
+    ['asal', { x: 0, y: 0, z: 0 }, 0, 0],
+    ['(1,0,0)', { x: 1, y: 0, z: 0 }, 362.0387, 207.6569],
+    ['(0,1,0)', { x: 0, y: 1, z: 0 }, -362.0387, 207.6569],
+    ['(0,0,1) naik = y layar negatif', { x: 0, y: 0, z: 1 }, 0, -419.4058],
+    ['(2,-1,0.5)', { x: 2, y: -1, z: 0.5 }, 1086.116, -2.0461],
+  ];
+  it('L = 512', () => expect(LEBAR_PETAK_PX).toBe(L));
+  for (const [nama, t, x, y] of kasus) {
+    it(`keLayar ${nama}`, () => {
+      const p = keLayar(t, L);
+      expect(Math.abs(p.x - x)).toBeLessThan(1e-3);
+      expect(Math.abs(p.y - y)).toBeLessThan(1e-3);
+    });
+  }
+  it('urutanKedalaman: x + y lebih besar = di depan', () => {
+    expect(urutanKedalaman(1, 2)).toBeGreaterThan(urutanKedalaman(1, 1));
+    expect(urutanKedalaman(0, 0)).toBeLessThan(urutanKedalaman(0.5, 0));
   });
 });

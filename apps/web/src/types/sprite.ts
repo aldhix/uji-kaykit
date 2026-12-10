@@ -1,23 +1,12 @@
 // Tipe kontrak data sprite (file statis di public/sprites/). Satu sumber untuk kode dan test.
-/** Gerakan di kursi (sprite 512, berjangkar meja): hanya arah depan/serong. */
-export const GERAKAN_DUDUK = ['duduk', 'diam', 'mengetik', 'berpikir', 'angkat_tangan', 'selebrasi'] as const;
-export type GerakanDuduk = (typeof GERAKAN_DUDUK)[number];
-
-export const GERAKAN = ['jalan', ...GERAKAN_DUDUK] as const;
+/** Gerakan Mage di kursi (sprite berjangkar titik meja); urutan = urutan tombol. Semua berulang. */
+export const GERAKAN = ['diam', 'mengetik', 'berpikir', 'angkat_tangan', 'selebrasi'] as const;
 export type Gerakan = (typeof GERAKAN)[number];
 
-/** Status Mage = gerakan di atlas + `keliling` (rute jalan, memakai sprite jalan). */
-export type Status = Gerakan | 'keliling';
+/** Status Mage = gerakan yang sedang dimainkan. */
+export type Status = Gerakan;
 
-/** Arah pandang tampilan (kamera) dan arah gerakan duduk. */
-export const ARAH = ['depan', 'serong'] as const;
-export type Arah = (typeof ARAH)[number];
-
-/** Arah sprite jalan; `samping` = hadap kanan (kiri = cermin di web). */
-export const ARAH_JALAN = ['depan', 'serong', 'belakang', 'samping'] as const;
-export type ArahJalan = (typeof ARAH_JALAN)[number];
-
-/** Titik: jangkar = pecahan 0–1 pada gambar; titik_duduk = petak (boleh negatif). */
+/** Titik: jangkar = pecahan 0–1 pada gambar. */
 export interface Titik {
   x: number;
   y: number;
@@ -34,16 +23,17 @@ export interface ArahAtlas {
   jangkar: Titik;
 }
 
-export interface GerakanAtlas<A extends string> {
+export interface GerakanAtlas {
   fps: number;
   ukuran_frame: UkuranFrame;
   ulang: boolean;
-  arah: Record<A, ArahAtlas>;
+  /** Kamera tetap: hanya arah `depan`. */
+  arah: { depan: ArahAtlas };
 }
 
 export interface Atlas {
   px_per_petak: number;
-  gerakan: { jalan: GerakanAtlas<ArahJalan> } & Record<GerakanDuduk, GerakanAtlas<Arah>>;
+  gerakan: Record<Gerakan, GerakanAtlas>;
 }
 
 export interface GambarPerabot {
@@ -51,11 +41,12 @@ export interface GambarPerabot {
   jangkar: Titik;
 }
 
-export type PerabotArah = Record<Arah, GambarPerabot>;
+/** Perabot: hanya arah `depan`. */
+export interface PerabotArah {
+  depan: GambarPerabot;
+}
 
 export interface Perabot {
   meja: PerabotArah;
   kursi: PerabotArah;
-  /** Posisi kaki Mage saat mulai duduk, petak relatif terhadap posisi meja (y + = ke arah kamera). */
-  titik_duduk: Record<Arah, Titik>;
 }

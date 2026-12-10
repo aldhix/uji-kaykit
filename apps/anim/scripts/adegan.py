@@ -1,4 +1,4 @@
-"""Bantuan Blender (bpy): muat karakter/perabot, kamera ortografis 52°, render PNG transparan."""
+"""Bantuan Blender (bpy): muat karakter/perabot, kamera ortografis 55°/45°, render PNG transparan."""
 import math
 import sys
 from pathlib import Path
@@ -55,6 +55,20 @@ def warnai_baju(objek: list, hex_warna: str = BIRU_MANAJER) -> None:
             o.data.materials.append(mat)
 
 
+def ganti_tekstur(objek: list, gambar: Path) -> int:
+    """Ganti tekstur gambar di material objek (tekstur glTF tertanam, jadi node diganti, bukan path file)."""
+    baru = bpy.data.images.load(str(gambar), check_existing=True)
+    jumlah = 0
+    for o in objek:
+        for sl in o.material_slots:
+            if sl.material and sl.material.use_nodes:
+                for n in sl.material.node_tree.nodes:
+                    if n.type == "TEX_IMAGE" and n.image and n.image != baru:
+                        n.image = baru
+                        jumlah += 1
+    return jumlah
+
+
 def muat_klip(glb_animasi: Path) -> dict:
     """Impor klip dari .glb Character Animations (sudah dipanggang ke 23 tulang), buang objek rig-nya.
 
@@ -74,13 +88,14 @@ def pasang_aksi(armature, aksi, frame: int = 1) -> None:
     bpy.context.scene.frame_set(frame)
 
 
-def kamera_52(azimuth: float, target: Vector, lebar_px: int, tinggi_px: int) -> None:
+def kamera_ortho(target: Vector, lebar_px: int, tinggi_px: int) -> None:
+    """Kamera ortografis X 55° / Z 45° (kamera.py) mengarah ke target; 1 petak = kamera.LEBAR_PETAK_PX."""
     sc = bpy.context.scene
     cam = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera"))
     sc.collection.objects.link(cam)
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = kamera.ortho_scale(max(lebar_px, tinggi_px), kamera.LEBAR_PETAK_PX)
-    rot = Euler([math.radians(d) for d in kamera.rotasi_kamera_derajat(azimuth)], "XYZ")
+    cam.data.ortho_scale = kamera.ortho_scale(lebar_px, tinggi_px, kamera.LEBAR_PETAK_PX)
+    rot = Euler([math.radians(d) for d in kamera.rotasi_kamera_derajat()], "XYZ")
     cam.rotation_euler = rot
     arah = Vector((0, 0, -1))
     arah.rotate(rot)
@@ -88,6 +103,14 @@ def kamera_52(azimuth: float, target: Vector, lebar_px: int, tinggi_px: int) -> 
     cam.data.clip_end = 100
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = lebar_px, tinggi_px
+
+
+def titik_di_gambar(titik: Vector) -> tuple[float, float]:
+    """Posisi titik dunia di gambar kamera aktif, pecahan 0–1 dari kiri-atas (sama dengan jangkar PixiJS)."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    co = world_to_camera_view(sc, sc.camera, titik)
+    return co.x, 1 - co.y
 
 
 def siapkan_render() -> None:

@@ -1,96 +1,20 @@
 {
- "px_per_petak": 128,
+ "px_per_petak": 512,
  "gerakan": {
   "mengetik": {
    "fps": 10,
    "ulang": true,
    "ukuran_frame": {
-    "w": 512,
-    "h": 512
+    "w": 1024,
+    "h": 1536
    },
    "arah": {
     "depan": {
      "gambar": "mengetik_depan.png",
      "frame": 8,
      "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
-     }
-    },
-    "serong": {
-     "gambar": "mengetik_serong.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
-     }
-    }
-   }
-  },
-  "jalan": {
-   "fps": 7.5,
-   "ulang": true,
-   "ukuran_frame": {
-    "w": 256,
-    "h": 256
-   },
-   "arah": {
-    "depan": {
-     "gambar": "jalan_depan.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.777
-     }
-    },
-    "serong": {
-     "gambar": "jalan_serong.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.777
-     }
-    },
-    "belakang": {
-     "gambar": "jalan_belakang.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.777
-     }
-    },
-    "samping": {
-     "gambar": "jalan_samping.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.777
-     }
-    }
-   }
-  },
-  "duduk": {
-   "fps": 8.7,
-   "ulang": false,
-   "ukuran_frame": {
-    "w": 512,
-    "h": 512
-   },
-   "arah": {
-    "depan": {
-     "gambar": "duduk_depan.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
-     }
-    },
-    "serong": {
-     "gambar": "duduk_serong.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
+      "x": 0.7192,
+      "y": 0.7302
      }
     }
    }
@@ -99,24 +23,16 @@
    "fps": 2.2,
    "ulang": true,
    "ukuran_frame": {
-    "w": 512,
-    "h": 512
+    "w": 1024,
+    "h": 1536
    },
    "arah": {
     "depan": {
      "gambar": "diam_depan.png",
      "frame": 8,
      "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
-     }
-    },
-    "serong": {
-     "gambar": "diam_serong.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
+      "x": 0.7192,
+      "y": 0.7302
      }
     }
    }
@@ -125,24 +41,16 @@
    "fps": 6,
    "ulang": true,
    "ukuran_frame": {
-    "w": 512,
-    "h": 512
+    "w": 1024,
+    "h": 1536
    },
    "arah": {
     "depan": {
      "gambar": "berpikir_depan.png",
      "frame": 8,
      "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
-     }
-    },
-    "serong": {
-     "gambar": "berpikir_serong.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
+      "x": 0.7192,
+      "y": 0.7302
      }
     }
    }
@@ -151,24 +59,16 @@
    "fps": 8,
    "ulang": true,
    "ukuran_frame": {
-    "w": 512,
-    "h": 512
+    "w": 1024,
+    "h": 1536
    },
    "arah": {
     "depan": {
      "gambar": "angkat_tangan_depan.png",
      "frame": 8,
      "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
-     }
-    },
-    "serong": {
-     "gambar": "angkat_tangan_serong.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
+      "x": 0.7192,
+      "y": 0.7302
      }
     }
    }
@@ -177,24 +77,16 @@
    "fps": 10,
    "ulang": true,
    "ukuran_frame": {
-    "w": 512,
-    "h": 512
+    "w": 1024,
+    "h": 1536
    },
    "arah": {
     "depan": {
      "gambar": "selebrasi_depan.png",
      "frame": 8,
      "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
-     }
-    },
-    "serong": {
-     "gambar": "selebrasi_serong.png",
-     "frame": 8,
-     "jangkar": {
-      "x": 0.5,
-      "y": 0.6865
+      "x": 0.7192,
+      "y": 0.7302
      }
     }
    }
