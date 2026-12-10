@@ -1,0 +1,83 @@
+{
+ "px_per_petak": 128,
+ "gerakan": {
+  "mengetik": {
+   "fps": 10,
+   "ulang": true,
+   "ukuran_frame": {
+    "w": 512,
+    "h": 512
+   },
+   "arah": {
+    "depan": {
+     "gambar": "mengetik_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    },
+    "serong": {
+     "gambar": "mengetik_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    }
+   }
+  },
+  "jalan": {
+   "fps": 7.5,
+   "ulang": true,
+   "ukuran_frame": {
+    "w": 256,
+    "h": 256
+   },
+   "arah": {
+    "depan": {
+     "gambar": "jalan_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.777
+     }
+    },
+    "serong": {
+     "gambar": "jalan_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.777
+     }
+    }
+   }
+  },
+  "duduk": {
+   "fps": 8.7,
+   "ulang": false,
+   "ukuran_frame": {
+    "w": 512,
+    "h": 512
+   },
+   "arah": {
+    "depan": {
+     "gambar": "duduk_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    },
+    "serong": {
+     "gambar": "duduk_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    }
+   }
+  }
+ }
+}

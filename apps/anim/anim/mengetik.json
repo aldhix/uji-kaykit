@@ -1,0 +1,11 @@
+{
+  "dasar": "Sit_Chair_Idle",
+  "frame": 8,
+  "fps": 10,
+  "kunci": [
+    {"frame": 0, "tulang": {"upperarm.l": [45, 0, 0], "lowerarm.l": [10, 0, -35], "upperarm.r": [45, 0, 0], "lowerarm.r": [0, 0, 35]}},
+    {"frame": 2, "tulang": {"upperarm.l": [45, 0, 0], "lowerarm.l": [0, 0, -35], "upperarm.r": [45, 0, 0], "lowerarm.r": [10, 0, 35]}},
+    {"frame": 4, "tulang": {"upperarm.l": [45, 0, 0], "lowerarm.l": [8, 0, -30], "upperarm.r": [45, 0, 0], "lowerarm.r": [0, 0, 38]}},
+    {"frame": 6, "tulang": {"upperarm.l": [45, 0, 0], "lowerarm.l": [0, 0, -38], "upperarm.r": [45, 0, 0], "lowerarm.r": [8, 0, 30]}}
+  ]
+}

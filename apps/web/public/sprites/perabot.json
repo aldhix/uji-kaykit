@@ -1,0 +1,44 @@
+{
+ "meja": {
+  "depan": {
+   "gambar": "meja_depan.png",
+   "jangkar": {
+    "x": 0.5,
+    "y": 0.6865
+   }
+  },
+  "serong": {
+   "gambar": "meja_serong.png",
+   "jangkar": {
+    "x": 0.5,
+    "y": 0.6865
+   }
+  }
+ },
+ "kursi": {
+  "depan": {
+   "gambar": "kursi_depan.png",
+   "jangkar": {
+    "x": 0.5,
+    "y": 0.6865
+   }
+  },
+  "serong": {
+   "gambar": "kursi_serong.png",
+   "jangkar": {
+    "x": 0.5,
+    "y": 0.6865
+   }
+  }
+ },
+ "titik_duduk": {
+  "depan": {
+   "x": -0.0,
+   "y": -0.503
+  },
+  "serong": {
+   "x": -0.3233,
+   "y": -0.3853
+  }
+ }
+}

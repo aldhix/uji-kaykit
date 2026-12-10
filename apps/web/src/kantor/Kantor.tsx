@@ -1,79 +1,87 @@
-import { Application, extend } from '@pixi/react';
-import { Assets, Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BAWAH_TENGAH, bacaJangkar, type Jangkar } from './jangkar';
-import { LEBAR_PETAK_PX, keLayar, tinggiPetak, urutanKedalaman } from './proyeksi';
+import { Application } from '@pixi/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ARAH, GERAKAN, type Arah, type Gerakan } from '../types/sprite';
+import { Dunia, type Perintah } from './Dunia';
+import type { SpriteSiap, StatusMuat } from './muat';
+import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
+import { LANTAI_PETAK, buatRute } from './tata';
+import { gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
 
-extend({ Container, Graphics, Sprite });
+interface Props {
+  muat: StatusMuat;
+  perintah: Perintah;
+  arah: Arah;
+  zoom: number;
+  onStatus: (g: Gerakan) => void;
+}
 
-const L = LEBAR_PETAK_PX;
-const URL_MEJA = '/sprites/meja.png';
-const URL_MEJA_JANGKAR = '/sprites/meja.json';
+/** Kotak seluruh isi kantor (lantai, Mage, perabot, kedua arah) agar skala otomatis stabil. */
+function kotakIsi(sprite: SpriteSiap): Kotak {
+  const { atlas, perabot } = sprite;
+  const s = L / atlas.px_per_petak;
+  const kotak: Kotak[] = [{ x: 0, y: 0, w: LANTAI_PETAK.w * L, h: LANTAI_PETAK.h * tinggiPetak(L) }];
+  for (const a of ARAH) {
+    const rute = buatRute(perabot, a);
+    const meja = keLayar({ ...rute.meja, z: 0 }, L);
+    const awal = keLayar({ ...rute.awal, z: 0 }, L);
+    for (const g of GERAKAN) {
+      const { ukuran_frame: u, arah } = atlas.gerakan[g];
+      const ukuran = { w: u.w * s, h: u.h * s };
+      kotak.push(kotakSprite(g === 'jalan' ? awal : meja, ukuran, arah[a].jangkar));
+    }
+    kotak.push(
+      kotakSprite(meja, { w: sprite.meja[a].width * s, h: sprite.meja[a].height * s }, perabot.meja[a].jangkar),
+      kotakSprite(meja, { w: sprite.kursi[a].width * s, h: sprite.kursi[a].height * s }, perabot.kursi[a].jangkar),
+    );
+  }
+  return gabung(kotak);
+}
 
-/** Satu komponen PixiJS: satu petak lantai + sprite meja. Titik (0,0) petak = pusat dunia. */
-export function Kantor() {
+/** Kanvas kantor. Atribut data-jangkar = posisi jangkar Mage (koordinat dunia, sebelum zoom); data-jangkar-layar = posisi di layar (relatif kanvas, setelah skala dan geser). */
+export function Kantor({ muat, perintah, arah, zoom, onStatus }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
-  const [mejaTekstur, setMejaTekstur] = useState<Texture | null>(null);
-  const [mejaJangkar, setMejaJangkar] = useState<Jangkar>(BAWAH_TENGAH);
-  const [mejaGagal, setMejaGagal] = useState(false);
-  const [ukuran, setUkuran] = useState({ lebar: 0, tinggi: 0 });
+  const [layar, setLayar] = useState({ lebar: 0, tinggi: 0 });
 
   useEffect(() => {
     const el = wadah.current;
     if (!el) return;
-    const amati = new ResizeObserver(() => setUkuran({ lebar: el.clientWidth, tinggi: el.clientHeight }));
+    const ukur = () => setLayar({ lebar: el.clientWidth, tinggi: el.clientHeight });
+    const amati = new ResizeObserver(ukur);
     amati.observe(el);
-    setUkuran({ lebar: el.clientWidth, tinggi: el.clientHeight });
+    ukur();
     return () => amati.disconnect();
   }, []);
 
-  useEffect(() => {
-    let batal = false;
-    void Promise.all([
-      Assets.load<Texture>(URL_MEJA),
-      fetch(URL_MEJA_JANGKAR)
-        .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
-        .catch(() => null),
-    ])
-      .then(([t, j]) => {
-        if (batal) return;
-        setMejaJangkar(bacaJangkar(j));
-        setMejaTekstur(t);
-      })
-      .catch(() => {
-        if (!batal) setMejaGagal(true);
-      });
-    return () => {
-      batal = true;
-    };
-  }, []);
-
-  const gambarPetak = useCallback((g: Graphics) => {
-    g.clear();
-    g.rect(0, 0, L, tinggiPetak(L)).fill({ color: 0xd9c9a8 }).stroke({ width: 2, color: 0x8a7a5a });
-  }, []);
-
-  const tengah = keLayar({ x: 0.5, y: 0.5, z: 0 }, L);
+  const siap = muat.tahap === 'siap' ? muat.sprite : null;
+  const isi = useMemo(() => (siap ? kotakIsi(siap) : null), [siap]);
+  const skala = isi ? skalaMuat(layar, isi) * zoom : zoom;
+  const pusat = isi ? { x: isi.x + isi.w / 2, y: isi.y + isi.h / 2 } : { x: 0, y: 0 };
 
   return (
     <div ref={wadah} data-testid="kantor" style={{ position: 'absolute', inset: 0 }}>
-      <Application resizeTo={wadah} background={0xf3f4f6} antialias>
-        <pixiContainer x={ukuran.lebar / 2 - L / 2} y={ukuran.tinggi / 2 - tinggiPetak(L) / 2} sortableChildren>
-          <pixiGraphics draw={gambarPetak} />
-          {mejaTekstur && (
-            <pixiSprite
-              texture={mejaTekstur}
-              anchor={mejaJangkar}
-              x={tengah.x}
-              y={tengah.y}
-              zIndex={urutanKedalaman(0.5)}
-            />
-          )}
-        </pixiContainer>
+      <Application
+        resizeTo={wadah}
+        background={0xf3f4f6}
+        antialias
+        resolution={window.devicePixelRatio || 1}
+        autoDensity
+      >
+        {siap && (
+          <Dunia
+            sprite={siap}
+            perintah={perintah}
+            arah={arah}
+            skala={skala}
+            layar={layar}
+            pusat={pusat}
+            onStatus={onStatus}
+            penandaRef={wadah}
+          />
+        )}
       </Application>
-      {mejaGagal && (
+      {muat.tahap === 'gagal' && (
         <p role="alert" className="pesan-gagal">
-          Gambar meja gagal dimuat. Muat ulang halaman.
+          Sprite karakter gagal dimuat. Muat ulang halaman.
         </p>
       )}
     </div>
