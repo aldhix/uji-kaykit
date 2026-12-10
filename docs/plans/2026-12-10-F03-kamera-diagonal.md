@@ -25,7 +25,7 @@ Tampilan dulu: tidak · Keputusan owner (2026-12-10, `setuju` AUDIT-2026-12-10):
 - Jalan keliling → kembali Duduk.
 
 ## Task
-1. anim (sesi utama): `kamera.py` proyeksi 55°/45° + jangkar umum, `adegan.py` kamera baru, `gerbang.py` set diputar 180° + holdout kursi (bukan meja), `atlas.py` arah jalan baru + 512 px/petak + sheet 8192, frame rapat + unittest; render semua.
+1. anim (sesi utama): `kamera.py` proyeksi 55°/45° + jangkar umum, `adegan.py` kamera baru, `gerbang.py` set diputar 180° + objek meja saja diputar balik 180° di tengahnya (laci menghadap karakter, owner 2026-12-10) + holdout kursi (bukan meja), `atlas.py` arah jalan baru + 512 px/petak + sheet 8192, frame rapat + unittest; render semua.
 2. web (subagen `frontend`, paralel dgn 1, mock = kontrak): `proyeksi.ts`, `tata.ts` 1 meja diputar + rute keliling meja, `alur.ts` arah grid + `urutanZ` (meja < Mage < kursi saat duduk), `Dunia`/`Kantor` skala sprite, zoom roda, hapus arah dari panel/App, e2e.
 
 ## Kontrak data sprite (berubah dari F01/F02; file statis `public/sprites/`)
