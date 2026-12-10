@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { PESAN_GAGAL, type ModelSiap, type StatusMuat } from '../types/model';
+import { PESAN_GAGAL, type ModelSiap, type SisiKamera, type StatusMuat } from '../types/model';
 import type { Perintah } from './alur';
 import { Adegan3D } from './adegan3d';
 import { pasangRodaZoom } from './roda';
@@ -8,6 +8,7 @@ interface Props {
   muat: StatusMuat;
   perintah: Perintah;
   zoom: number;
+  kamera: SisiKamera;
   /** Langkah zoom dari roda mouse (+1 perbesar, −1 perkecil). */
   onZoom: (arah: 1 | -1) => void;
   /** Adegan 3D gagal dibuat (mis. WebGL tidak tersedia). */
@@ -15,20 +16,20 @@ interface Props {
 }
 
 /** Kanvas 3D kantor (three.js). Adegan dibuat saat model siap; semua listener, loop, dan renderer dilepas saat halaman ditinggal. */
-export function Kantor({ muat, perintah, zoom, onZoom, onGagal }: Props) {
+export function Kantor({ muat, perintah, zoom, kamera, onZoom, onGagal }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const adegan = useRef<Adegan3D | null>(null);
   const model: ModelSiap | null = muat.tahap === 'siap' ? muat.model : null;
   // Nilai terbaru dibaca saat adegan dibuat, tanpa membuat ulang adegan tiap perintah/zoom.
-  const terbaru = useRef({ perintah, zoom });
-  terbaru.current = { perintah, zoom };
+  const terbaru = useRef({ perintah, zoom, kamera });
+  terbaru.current = { perintah, zoom, kamera };
 
   useEffect(() => {
     const el = wadah.current;
     if (!el || !model) return;
     let a: Adegan3D;
     try {
-      a = new Adegan3D(el, model);
+      a = new Adegan3D(el, model, terbaru.current.kamera);
     } catch {
       onGagal();
       return;
@@ -52,6 +53,10 @@ export function Kantor({ muat, perintah, zoom, onZoom, onGagal }: Props) {
   useEffect(() => {
     adegan.current?.aturZoom(zoom);
   }, [zoom]);
+
+  useEffect(() => {
+    adegan.current?.aturKamera(kamera);
+  }, [kamera]);
 
   // Roda mouse / trackpad = zoom (roda.ts).
   useEffect(() => {

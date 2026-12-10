@@ -17,19 +17,14 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { GERAKAN, type Gerakan, type ModelSiap } from '../types/model';
+import { GERAKAN, type Gerakan, type ModelSiap, type SisiKamera } from '../types/model';
+import { arahKamera, type ArahKamera } from './kamera';
 import { PengendaliAksi } from './pengendaliAksi';
 
 const LATAR = 0xf3f4f6;
 /** Isi memenuhi ±80% layar pada zoom 1×. */
 const BAGIAN_LAYAR = 0.8;
 const RUANG_KEPALA = 0.3;
-
-// Kamera Blender F03 (Euler XYZ 55°, 0, 45°), dikonversi Blender Z-atas → three Y-atas: (x, y, z) → (x, z, −y).
-const rad = (d: number) => (d * Math.PI) / 180;
-const s45 = Math.sin(rad(45)), c45 = Math.cos(rad(45)), s55 = Math.sin(rad(55)), c55 = Math.cos(rad(55));
-const ARAH = new Vector3(-s45 * s55, -c55, -c45 * s55);
-const ATAS = new Vector3(-s45 * c55, s55, -c45 * c55);
 
 interface Isi {
   pusat: Vector3;
@@ -45,12 +40,20 @@ export class Adegan3D {
   private readonly mixer: AnimationMixer;
   private readonly pengendali: PengendaliAksi<AnimationAction>;
   private readonly timer = new Timer();
-  private readonly isi: Isi;
+  private readonly matahari = new DirectionalLight(0xffffff, 2.0);
+  private isi: Isi;
+  private sudut: ArahKamera;
+  private sisi: SisiKamera;
+  /** Isi per sisi kamera (model tetap, jadi hasilnya tetap). */
+  private readonly cacheIsi: Partial<Record<SisiKamera, Isi>> = {};
   private readonly sisa: { dispose(): void }[] = [];
   private zoom = 1;
   private dilepas = false;
 
-  constructor(private readonly wadah: HTMLElement, private readonly model: ModelSiap) {
+  constructor(private readonly wadah: HTMLElement, private readonly model: ModelSiap, sisi: SisiKamera) {
+    this.sisi = sisi;
+    this.sudut = arahKamera(sisi);
+    this.isi = { pusat: new Vector3(), lebar: 1, tinggi: 1 };
     this.renderer = new WebGLRenderer({ antialias: true });
     try {
     this.renderer.setPixelRatio(window.devicePixelRatio || 1);
@@ -62,8 +65,7 @@ export class Adegan3D {
 
     this.scene.background = new Color(LATAR);
     this.scene.add(new HemisphereLight(0xffffff, 0xd6cfc7, 2.2));
-    const matahari = new DirectionalLight(0xffffff, 2.0);
-    matahari.position.set(-3, 6, 4);
+    const matahari = this.matahari;
     matahari.castShadow = true;
     matahari.shadow.mapSize.set(2048, 2048);
     matahari.shadow.radius = 6;
@@ -76,7 +78,6 @@ export class Adegan3D {
     this.scene.add(lantai);
     this.sisa.push(lantai.geometry, lantai.material as Material, matahari.shadow);
 
-    this.kamera.up.copy(ATAS);
     this.scene.add(this.model.scene);
     this.model.scene.traverse((o) => {
       if (o instanceof Mesh) {
@@ -85,7 +86,7 @@ export class Adegan3D {
         if (o instanceof SkinnedMesh) o.frustumCulled = false;
       }
     });
-    this.isi = this.hitungIsi();
+    this.terapkanSudut();
 
     this.mixer = new AnimationMixer(this.model.scene);
     const aksi = {} as Record<Gerakan, AnimationAction>;
@@ -107,7 +108,8 @@ export class Adegan3D {
   /** Batas isi di ruang kamera dari titik perabot (Mage tidak dihitung; diberi ruang kepala di atas). */
   private hitungIsi(): Isi {
     this.model.scene.updateMatrixWorld(true);
-    const kanan = new Vector3().crossVectors(ARAH, ATAS).normalize();
+    const { arah, atas } = this.sudut;
+    const kanan = new Vector3().crossVectors(arah, atas).normalize();
     const titik: Vector3[] = [];
     this.model.scene.traverse((o) => {
       if (!(o instanceof Mesh) || o instanceof SkinnedMesh) return;
@@ -119,17 +121,33 @@ export class Adegan3D {
     let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
     for (const t of titik) {
       const p = t.clone().sub(pusat);
-      const px = p.dot(kanan), py = p.dot(ATAS);
+      const px = p.dot(kanan), py = p.dot(atas);
       x1 = Math.min(x1, px); x2 = Math.max(x2, px); y1 = Math.min(y1, py); y2 = Math.max(y2, py);
     }
     if (titik.length === 0) return { pusat, lebar: 1, tinggi: 1 };
     y2 += RUANG_KEPALA;
-    pusat.addScaledVector(kanan, (x1 + x2) / 2).addScaledVector(ATAS, (y1 + y2) / 2);
+    pusat.addScaledVector(kanan, (x1 + x2) / 2).addScaledVector(atas, (y1 + y2) / 2);
     return { pusat, lebar: x2 - x1, tinggi: y2 - y1 };
   }
 
   mainkan(gerakan: Gerakan): void {
     if (!this.dilepas) this.pengendali.mainkan(gerakan);
+  }
+
+  /** Pasang arah kamera, `up`, cahaya, lalu hitung ulang isi untuk sisi itu. */
+  private terapkanSudut(): void {
+    this.kamera.up.copy(this.sudut.atas);
+    this.matahari.position.copy(this.sudut.cahaya);
+    this.isi = this.cacheIsi[this.sisi] ??= this.hitungIsi();
+  }
+
+  aturKamera(sisi: SisiKamera): void {
+    if (this.dilepas) return;
+    if (sisi === this.sisi) return;
+    this.sisi = sisi;
+    this.sudut = arahKamera(sisi);
+    this.terapkanSudut();
+    this.ukuranUlang();
   }
 
   aturZoom(zoom: number): void {
@@ -144,7 +162,7 @@ export class Adegan3D {
     this.renderer.setSize(w, h);
     const skala = Math.min((w * BAGIAN_LAYAR) / this.isi.lebar, (h * BAGIAN_LAYAR) / this.isi.tinggi); // px per satuan
     Object.assign(this.kamera, { left: -w / 2 / skala, right: w / 2 / skala, top: h / 2 / skala, bottom: -h / 2 / skala, zoom: this.zoom });
-    this.kamera.position.copy(this.isi.pusat).addScaledVector(ARAH, -30);
+    this.kamera.position.copy(this.isi.pusat).addScaledVector(this.sudut.arah, -30);
     this.kamera.lookAt(this.isi.pusat);
     this.kamera.updateProjectionMatrix();
   }

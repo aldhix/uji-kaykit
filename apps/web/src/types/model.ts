@@ -22,3 +22,10 @@ export interface ModelSiap {
 }
 
 export type StatusMuat = { tahap: 'memuat' } | { tahap: 'siap'; model: ModelSiap } | { tahap: 'gagal' };
+
+/** Sisi kamera: depan = wajah Mage terlihat; belakang = kamera F04. */
+export type SisiKamera = 'depan' | 'belakang';
+export const KAMERA_AWAL: SisiKamera = 'belakang'; // owner 2026-12-11 (F10): sama dengan referensi meja
+export const LABEL_KAMERA: Record<SisiKamera, string> = { depan: 'Kamera: Depan', belakang: 'Kamera: Belakang' };
+/** Petunjuk (title) tombol kamera: tujuan klik berikutnya. */
+export const PETUNJUK_KAMERA: Record<SisiKamera, string> = { depan: 'Klik untuk ganti ke belakang', belakang: 'Klik untuk ganti ke depan' };

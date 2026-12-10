@@ -1,4 +1,4 @@
-import { GERAKAN, type Gerakan, type Status } from '../types/model';
+import { GERAKAN, LABEL_KAMERA, PETUNJUK_KAMERA, type Gerakan, type SisiKamera, type Status } from '../types/model';
 import { LABEL_STATUS } from '../kantor/alur';
 import { ZOOM_MAX, ZOOM_MIN, teksZoom } from '../kantor/tampilan';
 
@@ -14,12 +14,14 @@ interface Props {
   memuat: boolean;
   status: Status;
   zoom: number;
+  kamera: SisiKamera;
   onGerakan: (g: Status) => void;
   onZoom: (arah: 1 | -1) => void;
+  onKamera: () => void;
 }
 
-/** Panel kontrol: status, gerakan (Di kursi), zoom. Semua tombol asli (bisa dipakai lewat keyboard). */
-export function PanelTombol({ siap, memuat, status, zoom, onGerakan, onZoom }: Props) {
+/** Panel kontrol: status, gerakan (Di kursi), zoom, kamera. Semua tombol asli (bisa dipakai lewat keyboard). */
+export function PanelTombol({ siap, memuat, status, zoom, kamera, onGerakan, onZoom, onKamera }: Props) {
   return (
     <section className="panel-tombol" aria-label="Kontrol Mage">
       {siap && (
@@ -56,6 +58,9 @@ export function PanelTombol({ siap, memuat, status, zoom, onGerakan, onZoom }: P
             +
           </button>
         </div>
+        <button type="button" className="tombol" title={PETUNJUK_KAMERA[kamera]} disabled={!siap} onClick={onKamera}>
+          {LABEL_KAMERA[kamera]}
+        </button>
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { PERINTAH_AWAL, pilih } from './kantor/alur';
 import { Kantor } from './kantor/Kantor';
 import { useModel } from './kantor/model';
 import { ubahZoom } from './kantor/tampilan';
-import type { Status, StatusMuat } from './types/model';
+import { KAMERA_AWAL, type SisiKamera, type Status, type StatusMuat } from './types/model';
 
 export function App() {
   const model = useModel();
@@ -13,8 +13,10 @@ export function App() {
   const gagalBuatAdegan = useCallback(() => setGagalGL(true), []);
   const [perintah, setPerintah] = useState(PERINTAH_AWAL);
   const [zoom, setZoom] = useState(1);
+  const [kamera, setKamera] = useState<SisiKamera>(KAMERA_AWAL);
 
   const ubah = useCallback((a: 1 | -1) => setZoom((z) => ubahZoom(z, a)), []);
+  const gantiKamera = useCallback(() => setKamera((k) => (k === 'depan' ? 'belakang' : 'depan')), []);
   const pilihGerakan = useCallback((gerakan: Status) => setPerintah((p) => pilih(p, gerakan)), []);
 
   return (
@@ -23,13 +25,15 @@ export function App() {
         <h1>Uji KayKit</h1>
       </header>
       <main className="area-kanvas">
-        <Kantor muat={muat} perintah={perintah} zoom={zoom} onZoom={ubah} onGagal={gagalBuatAdegan} />
+        <Kantor muat={muat} perintah={perintah} zoom={zoom} kamera={kamera} onZoom={ubah} onGagal={gagalBuatAdegan} />
       </main>
       <PanelTombol
         siap={muat.tahap === 'siap'}
         memuat={muat.tahap === 'memuat'}
         status={perintah.gerakan}
         zoom={zoom}
+        kamera={kamera}
+        onKamera={gantiKamera}
         onGerakan={pilihGerakan}
         onZoom={ubah}
       />
