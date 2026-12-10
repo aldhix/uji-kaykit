@@ -11,9 +11,9 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import atlas, gerbang, glb, pose  # noqa: E402
+from scripts import glb, pose, set_kantor  # noqa: E402
 
-KELUAR = gerbang.ANIM.parents[1] / "apps/web/public/model/kantor.glb"
+KELUAR = set_kantor.ANIM.parents[1] / "apps/web/public/model/kantor.glb"
 
 
 def kunci_semua(tulang, frame: float) -> None:
@@ -22,17 +22,17 @@ def kunci_semua(tulang, frame: float) -> None:
         pb.keyframe_insert("rotation_quaternion", frame=frame)
 
 
-def panggang(s: gerbang.Set, dasar, nama: str):
+def panggang(s: set_kantor.Set, dasar, nama: str):
     """Pose JSON → aksi Blender; kunci penutup = kunci awal agar berulang mulus."""
-    data = pose.baca_pose(json.loads((gerbang.ANIM / "anim" / f"{nama}.json").read_text()))
+    data = pose.baca_pose(json.loads((set_kantor.ANIM / "anim" / f"{nama}.json").read_text()))
     aksi = bpy.data.actions.new(nama)
     langkah = glb.FPS / data["fps"]  # frame Blender per frame pose
     tulang = list(s.arm.pose.bones)
     for i in range(data["frame"] + 1):
         # Pose disusun tanpa aksi terpasang: view_layer.update() di tambah_rotasi akan menimpa pose
         # dengan nilai aksi (kunci pertama) bila aksi sudah terpasang → semua kunci sama, tangan diam.
-        gerbang.pose_klip(s, dasar, dasar.frame_range[0] + 1)
-        gerbang.tambah_rotasi(s, pose.nilai_di(data, i % data["frame"]))
+        set_kantor.pose_klip(s, dasar, dasar.frame_range[0] + 1)
+        set_kantor.tambah_rotasi(s, pose.nilai_di(data, i % data["frame"]))
         s.arm.animation_data.action = aksi
         if s.arm.animation_data.action_suitable_slots:
             s.arm.animation_data.action_slot = s.arm.animation_data.action_suitable_slots[0]
@@ -43,9 +43,7 @@ def panggang(s: gerbang.Set, dasar, nama: str):
 
 def main() -> None:
     bpy.context.scene.render.fps = glb.FPS
-    s = gerbang.Set()
-    s.atur(atlas.DERAJAT_ARAH["depan"])
-    s.arm.location = (0, atlas.MAGE_DUDUK_Y, atlas.MAGE_ANGKAT_Z)
+    s = set_kantor.Set()
     s.arm.animation_data_create()
     dasar = s.klip["Sit_Chair_Idle"]
     diam = dasar.copy()
