@@ -80,15 +80,15 @@ test('kamera: buka dari belakang → Mengetik + zoom → ganti ke depan (status 
   expect(galat).toEqual([]);
 });
 
-test('meja lengkap: screenshot bawaan (belakang) dan setelah klik kamera (depan), sedang Mengetik', async ({ page }) => {
+test('meja lengkap + karakter Knight: screenshot bawaan (belakang) dan setelah klik kamera (depan), sedang Mengetik', async ({ page }) => {
   await page.goto('/');
   const kamera = page.getByRole('button', { name: /^Kamera:/ });
   await expect(page.getByRole('status')).toHaveText('Duduk diam', TUNGGU);
   await page.getByRole('button', { name: 'Mengetik' }).click();
   await expect(page.getByRole('status')).toHaveText('Mengetik');
   await expect(kamera).toHaveText('Kamera: Belakang');
-  await page.screenshot({ path: 'e2e-screenshots/meja-belakang.png' });
+  await page.screenshot({ path: 'e2e-screenshots/knight-belakang.png' });
   await kamera.click();
   await expect(kamera).toHaveText('Kamera: Depan');
-  await page.screenshot({ path: 'e2e-screenshots/meja-depan.png' });
+  await page.screenshot({ path: 'e2e-screenshots/knight-depan.png' });
 });
