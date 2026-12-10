@@ -6,8 +6,6 @@ from mathutils import Euler, Vector
 
 from scripts import kamera, layout
 
-BATAS_TANGAN = 0.08   # jarak tegak ujung tangan ke permukaan keyboard (petak)
-BATAS_TUTUP = 25.0    # persen maksimum tiap monitor tertutup kepala
 TEPI_KEYBOARD = 0.15  # tangan boleh sedikit di luar tepi keyboard (alas mouse)
 
 
@@ -43,16 +41,20 @@ def _titik_kepala(s) -> list[Vector]:
             me = ev.to_mesh()
             hasil += [ev.matrix_world @ v.co for v in me.vertices]
             ev.to_mesh_clear()
+    if not hasil:
+        raise SystemExit("EKSPOR GAGAL: mesh kepala Mage (nama berisi 'Head') tidak ditemukan")
     return hasil
 
 
-def _frame_aksi(s, aksi, n: int = 4):
+def _frame_aksi(s, aksi, n: int = 8):
+    """n+1 frame merata termasuk frame akhir (puncak gerakan tidak terlewat)."""
     s.arm.animation_data.action = aksi
     if s.arm.animation_data.action_suitable_slots:
         s.arm.animation_data.action_slot = s.arm.animation_data.action_suitable_slots[0]
     a, b = aksi.frame_range
-    for i in range(n):
-        bpy.context.scene.frame_set(int(a + (b - a) * i / n))
+    for i in range(n + 1):
+        f = a + (b - a) * i / n
+        bpy.context.scene.frame_set(int(f), subframe=f - int(f))
         yield
 
 

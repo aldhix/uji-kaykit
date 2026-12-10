@@ -11,7 +11,7 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import glb, pose, set_kantor, ukur  # noqa: E402
+from scripts import glb, layout, pose, set_kantor, ukur  # noqa: E402
 
 KELUAR = set_kantor.ANIM.parents[1] / "apps/web/public/model/kantor.glb"
 
@@ -46,12 +46,9 @@ def periksa(s: set_kantor.Set, aksi: dict) -> None:
     monitor = [p["nama"] for p in s.layout["props"] if p["model"] == "monitor"]
     tangan = ukur.ukur_tangan(s, aksi["mengetik"])
     tutup = ukur.ukur_tutup(s, list(aksi.values()), monitor)
-    print(f"UKUR tangan ke keyboard {tangan:.3f} (batas {ukur.BATAS_TANGAN}); "
-          + ", ".join(f"{m} tertutup {v:.0f}%" for m, v in tutup.items()) + f" (batas {ukur.BATAS_TUTUP:.0f}%)")
-    masalah = []
-    if tangan > ukur.BATAS_TANGAN:
-        masalah.append("tangan Mengetik tidak pas di keyboard (geser keyboard/kursi di desk-layout.json)")
-    masalah += [f"{m} tertutup kepala {v:.0f}%" for m, v in tutup.items() if v > ukur.BATAS_TUTUP]
+    print(f"UKUR tangan ke keyboard {tangan:.3f} (batas {layout.BATAS_TANGAN}); "
+          + ", ".join(f"{m} tertutup {v:.0f}%" for m, v in tutup.items()) + f" (batas {layout.BATAS_TUTUP:.0f}%)")
+    masalah = layout.masalah_ukur(tangan, tutup)
     if masalah:
         raise SystemExit("EKSPOR GAGAL: " + "; ".join(masalah))
 
@@ -77,11 +74,14 @@ def main() -> None:
     for lc in bpy.context.view_layer.layer_collection.children:
         lc.exclude = False
     KELUAR.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(KELUAR), export_format="GLB", export_animation_mode="ACTIONS",
+    sementara = KELUAR.with_suffix(".tmp.glb")  # glb lama baru diganti setelah lulus cek_glb
+    bpy.ops.export_scene.gltf(filepath=str(sementara), export_format="GLB", export_animation_mode="ACTIONS",
                               export_cameras=False, export_lights=False)
-    masalah = glb.cek_glb(KELUAR.read_bytes())
+    masalah = glb.cek_glb(sementara.read_bytes())
     if masalah:
-        raise SystemExit("EKSPOR GAGAL: " + "; ".join(masalah))
+        sementara.unlink()
+        raise SystemExit("EKSPOR GAGAL (glb lama tetap): " + "; ".join(masalah))
+    sementara.replace(KELUAR)
     print("EKSPOR", KELUAR, round(KELUAR.stat().st_size / 1024), "KB", list(aksi))
 
 
