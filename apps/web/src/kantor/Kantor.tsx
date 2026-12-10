@@ -1,13 +1,8 @@
-import { Application } from '@pixi/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { GERAKAN } from '../types/sprite';
+import { useEffect, useRef } from 'react';
+import { PESAN_GAGAL, type ModelSiap, type StatusMuat } from '../types/model';
 import type { Perintah } from './alur';
-import { Dunia } from './Dunia';
-import type { SpriteSiap, StatusMuat } from './muat';
-import { LEBAR_PETAK_PX as L, keLayar } from './proyeksi';
-import { MEJA_PETAK } from './tata';
+import { Adegan3D } from './adegan3d';
 import { pasangRodaZoom } from './roda';
-import { gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
 
 interface Props {
   muat: StatusMuat;
@@ -15,73 +10,60 @@ interface Props {
   zoom: number;
   /** Langkah zoom dari roda mouse (+1 perbesar, −1 perkecil). */
   onZoom: (arah: 1 | -1) => void;
+  /** Adegan 3D gagal dibuat (mis. WebGL tidak tersedia). */
+  onGagal: () => void;
 }
 
-/** Kotak seluruh isi (meja, kursi, semua gerakan Mage) agar skala otomatis stabil. */
-function kotakIsi(sprite: SpriteSiap): Kotak {
-  const { atlas, perabot } = sprite;
-  const s = L / atlas.px_per_petak;
-  const titik = keLayar({ ...MEJA_PETAK, z: 0 }, L);
-  const kotak: Kotak[] = [
-    kotakSprite(titik, { w: sprite.meja.width * s, h: sprite.meja.height * s }, perabot.meja.depan.jangkar),
-    kotakSprite(titik, { w: sprite.kursi.width * s, h: sprite.kursi.height * s }, perabot.kursi.depan.jangkar),
-  ];
-  for (const g of GERAKAN) {
-    const { ukuran_frame: u, arah } = atlas.gerakan[g];
-    kotak.push(kotakSprite(titik, { w: u.w * s, h: u.h * s }, arah.depan.jangkar));
-  }
-  return gabung(kotak);
-}
-
-/** Kanvas kantor. Atribut data-jangkar = posisi jangkar Mage (koordinat dunia, sebelum zoom); data-jangkar-layar = posisi di layar (relatif kanvas, setelah skala dan geser). */
-export function Kantor({ muat, perintah, zoom, onZoom }: Props) {
+/** Kanvas 3D kantor (three.js). Adegan dibuat saat model siap; semua listener, loop, dan renderer dilepas saat halaman ditinggal. */
+export function Kantor({ muat, perintah, zoom, onZoom, onGagal }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
-  const [layar, setLayar] = useState({ lebar: 0, tinggi: 0 });
+  const adegan = useRef<Adegan3D | null>(null);
+  const model: ModelSiap | null = muat.tahap === 'siap' ? muat.model : null;
+  // Nilai terbaru dibaca saat adegan dibuat, tanpa membuat ulang adegan tiap perintah/zoom.
+  const terbaru = useRef({ perintah, zoom });
+  terbaru.current = { perintah, zoom };
 
   useEffect(() => {
     const el = wadah.current;
-    if (!el) return;
-    const ukur = () => setLayar({ lebar: el.clientWidth, tinggi: el.clientHeight });
-    const amati = new ResizeObserver(ukur);
+    if (!el || !model) return;
+    let a: Adegan3D;
+    try {
+      a = new Adegan3D(el, model);
+    } catch {
+      onGagal();
+      return;
+    }
+    adegan.current = a;
+    a.aturZoom(terbaru.current.zoom);
+    a.mainkan(terbaru.current.perintah.gerakan);
+    const amati = new ResizeObserver(() => a.ukuranUlang());
     amati.observe(el);
-    ukur();
-    return () => amati.disconnect();
-  }, []);
+    return () => {
+      amati.disconnect();
+      a.lepas();
+      adegan.current = null;
+    };
+  }, [model, onGagal]);
 
-  // Roda mouse / trackpad = zoom (roda.ts); dilepas saat halaman ditinggal.
+  useEffect(() => {
+    adegan.current?.mainkan(perintah.gerakan);
+  }, [perintah]);
+
+  useEffect(() => {
+    adegan.current?.aturZoom(zoom);
+  }, [zoom]);
+
+  // Roda mouse / trackpad = zoom (roda.ts).
   useEffect(() => {
     const el = wadah.current;
     return el ? pasangRodaZoom(el, onZoom) : undefined;
   }, [onZoom]);
 
-  const siap = muat.tahap === 'siap' ? muat.sprite : null;
-  const isi = useMemo(() => (siap ? kotakIsi(siap) : null), [siap]);
-  const skala = isi ? skalaMuat(layar, isi) * zoom : zoom;
-  const pusat = isi ? { x: isi.x + isi.w / 2, y: isi.y + isi.h / 2 } : { x: 0, y: 0 };
-
   return (
     <div ref={wadah} data-testid="kantor" style={{ position: 'absolute', inset: 0 }}>
-      <Application
-        resizeTo={wadah}
-        background={0xf3f4f6}
-        antialias
-        resolution={window.devicePixelRatio || 1}
-        autoDensity
-      >
-        {siap && (
-          <Dunia
-            sprite={siap}
-            perintah={perintah}
-            skala={skala}
-            layar={layar}
-            pusat={pusat}
-            penandaRef={wadah}
-          />
-        )}
-      </Application>
       {muat.tahap === 'gagal' && (
         <p role="alert" className="pesan-gagal">
-          Sprite karakter gagal dimuat. Muat ulang halaman.
+          {PESAN_GAGAL}
         </p>
       )}
     </div>

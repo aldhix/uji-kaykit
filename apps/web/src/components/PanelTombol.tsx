@@ -1,4 +1,4 @@
-import { GERAKAN, type Gerakan, type Status } from '../types/sprite';
+import { GERAKAN, type Gerakan, type Status } from '../types/model';
 import { LABEL_STATUS } from '../kantor/alur';
 import { ZOOM_MAX, ZOOM_MIN, teksZoom } from '../kantor/tampilan';
 
@@ -6,12 +6,10 @@ const NAMA_GERAKAN: Record<Gerakan, string> = {
   diam: 'Diam',
   mengetik: 'Mengetik',
   berpikir: 'Berpikir',
-  angkat_tangan: 'Angkat tangan',
-  selebrasi: 'Selebrasi',
 };
 
 interface Props {
-  /** Sprite sudah siap dipakai; selama belum (memuat/gagal) label disembunyikan dan tombol gerakan nonaktif. */
+  /** Model sudah siap dipakai; selama belum (memuat/gagal) label disembunyikan dan tombol gerakan nonaktif. */
   siap: boolean;
   memuat: boolean;
   status: Status;
@@ -31,7 +29,7 @@ export function PanelTombol({ siap, memuat, status, zoom, onGerakan, onZoom }: P
       )}
       {memuat && (
         <p className="status-mage" role="status">
-          Memuat sprite…
+          Memuat model…
         </p>
       )}
       <div className="blok-gerakan">

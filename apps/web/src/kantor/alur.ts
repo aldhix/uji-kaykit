@@ -1,4 +1,4 @@
-import type { Status } from '../types/sprite';
+import type { Status } from '../types/model';
 
 /** Mage selalu mulai sudah duduk, diam. */
 export const STATUS_AWAL: Status = 'diam';
@@ -20,6 +20,4 @@ export const LABEL_STATUS: Record<Status, string> = {
   diam: 'Duduk diam',
   mengetik: 'Mengetik',
   berpikir: 'Berpikir',
-  angkat_tangan: 'Angkat tangan',
-  selebrasi: 'Selebrasi',
 };
