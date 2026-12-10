@@ -40,9 +40,9 @@ export function PanelTombol({ status, arah, zoom, onGerakan, onArah, onZoom }: P
           <button type="button" className="tombol tombol-ikon" aria-label="Perkecil" disabled={zoom <= ZOOM_MIN} onClick={() => onZoom(-1)}>
             −
           </button>
-          <output className="nilai-zoom" aria-label="Zoom saat ini">
+          <span className="nilai-zoom" data-testid="nilai-zoom">
             {teksZoom(zoom)}
-          </output>
+          </span>
           <button type="button" className="tombol tombol-ikon" aria-label="Perbesar" disabled={zoom >= ZOOM_MAX} onClick={() => onZoom(1)}>
             +
           </button>

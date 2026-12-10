@@ -1,9 +1,10 @@
 import { Application } from '@pixi/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Arah, Gerakan } from '../types/sprite';
+import { ARAH, GERAKAN, type Arah, type Gerakan } from '../types/sprite';
 import { Dunia, type Perintah } from './Dunia';
 import { useSprite, type SpriteSiap } from './muat';
 import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
+import { LANTAI_PETAK, buatRute } from './tata';
 import { gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
 
 interface Props {
@@ -13,23 +14,24 @@ interface Props {
   onStatus: (g: Gerakan) => void;
 }
 
-/** Kotak seluruh isi kantor (lantai, Mage di awal dan kursi, perabot, kedua arah) agar skala otomatis stabil. */
+/** Kotak seluruh isi kantor (lantai, Mage, perabot, kedua arah) agar skala otomatis stabil. */
 function kotakIsi(sprite: SpriteSiap): Kotak {
   const { atlas, perabot } = sprite;
   const s = L / atlas.px_per_petak;
-  const ukuranMage = { w: atlas.ukuran_frame.w * s, h: atlas.ukuran_frame.h * s };
-  const kotak: Kotak[] = [{ x: 0, y: 0, w: L, h: tinggiPetak(L) }];
-  const kursi = keLayar({ ...perabot.kursi_petak, z: 0 }, L);
-  const awal = keLayar({ ...perabot.awal_petak, z: 0 }, L);
-  for (const a of ['depan', 'serong'] as const) {
-    for (const g of ['jalan', 'duduk', 'mengetik'] as const) {
-      const j = atlas.gerakan[g].arah[a].jangkar;
-      kotak.push(kotakSprite(awal, ukuranMage, j), kotakSprite(kursi, ukuranMage, j));
+  const kotak: Kotak[] = [{ x: 0, y: 0, w: LANTAI_PETAK.w * L, h: LANTAI_PETAK.h * tinggiPetak(L) }];
+  for (const a of ARAH) {
+    const rute = buatRute(perabot, a);
+    const meja = keLayar({ ...rute.meja, z: 0 }, L);
+    const awal = keLayar({ ...rute.awal, z: 0 }, L);
+    for (const g of GERAKAN) {
+      const { ukuran_frame: u, arah } = atlas.gerakan[g];
+      const ukuran = { w: u.w * s, h: u.h * s };
+      kotak.push(kotakSprite(g === 'jalan' ? awal : meja, ukuran, arah[a].jangkar));
     }
-    for (const t of [sprite.meja[a], sprite.kursi[a]]) {
-      const j = t === sprite.meja[a] ? perabot.meja[a].jangkar : perabot.kursi[a].jangkar;
-      kotak.push(kotakSprite(kursi, { w: t.width * s, h: t.height * s }, j));
-    }
+    kotak.push(
+      kotakSprite(meja, { w: sprite.meja[a].width * s, h: sprite.meja[a].height * s }, perabot.meja[a].jangkar),
+      kotakSprite(meja, { w: sprite.kursi[a].width * s, h: sprite.kursi[a].height * s }, perabot.kursi[a].jangkar),
+    );
   }
   return gabung(kotak);
 }

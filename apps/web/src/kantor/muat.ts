@@ -32,13 +32,13 @@ export async function muatSprite(): Promise<SpriteSiap> {
   const atlas = bacaAtlas(await ambilJson(`${DASAR_MAGE}atlas.json`));
   const perabot = bacaPerabot(await ambilJson(`${DASAR}perabot.json`));
   if (!atlas || !perabot) throw new Error('atlas/perabot tidak valid');
-  const { w, h } = atlas.ukuran_frame;
 
   const frame = {} as SpriteSiap['frame'];
   const tugas: Promise<void>[] = [];
   for (const g of GERAKAN) {
     frame[g] = {} as Record<Arah, Texture[]>;
     for (const a of ARAH) {
+      const { w, h } = atlas.gerakan[g].ukuran_frame;
       const info = atlas.gerakan[g].arah[a];
       tugas.push(Assets.load<Texture>(DASAR_MAGE + info.gambar).then((t) => void (frame[g][a] = potongSheet(t, info.frame, w, h))));
     }

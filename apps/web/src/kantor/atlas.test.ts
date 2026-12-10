@@ -33,7 +33,7 @@ describe('bacaAtlas', () => {
     expect(bacaAtlas([])).toBeNull();
   });
   it('field kurang → null', () => {
-    for (const j of ['gerakan.duduk', 'gerakan.jalan.arah.serong', 'ukuran_frame', 'gerakan.jalan.arah.depan.gambar', 'px_per_petak']) {
+    for (const j of ['gerakan.duduk', 'gerakan.jalan.arah.serong', 'gerakan.duduk.ukuran_frame', 'gerakan.jalan.arah.depan.gambar', 'px_per_petak']) {
       expect(bacaAtlas(ubah(ATLAS_CONTOH, j)), j).toBeNull();
     }
   });
@@ -42,6 +42,7 @@ describe('bacaAtlas', () => {
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.mengetik.arah.depan.frame', '8'))).toBeNull();
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.duduk.arah.serong.jangkar.y', 1.5))).toBeNull();
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'px_per_petak', -1))).toBeNull();
+    expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.duduk.ukuran_frame.w', 0))).toBeNull();
     expect(bacaAtlas(ubah(ATLAS_CONTOH, 'gerakan.jalan.arah.depan.frame', 2.5))).toBeNull();
   });
   it('kunci gerakan atau arah di luar daftar diabaikan, kunci wajib tetap harus ada', () => {
@@ -54,14 +55,17 @@ describe('bacaPerabot', () => {
   it('data valid → objek perabot', () => {
     expect(bacaPerabot(salin(PERABOT_CONTOH))).toEqual(PERABOT_CONTOH);
   });
+  it('titik_duduk boleh negatif (petak relatif meja)', () => {
+    expect(bacaPerabot(PERABOT_CONTOH)?.titik_duduk.depan).toEqual({ x: 0, y: -0.5 });
+  });
   it('field kurang → null', () => {
-    for (const j of ['kursi_petak', 'meja.serong', 'awal_petak', 'kursi.depan.gambar']) {
+    for (const j of ['titik_duduk', 'titik_duduk.serong', 'meja.serong', 'kursi.depan.gambar']) {
       expect(bacaPerabot(ubah(PERABOT_CONTOH, j)), j).toBeNull();
     }
     expect(bacaPerabot(null)).toBeNull();
   });
   it('angka tidak valid → null', () => {
-    expect(bacaPerabot(ubah(PERABOT_CONTOH, 'awal_petak.x', 'a'))).toBeNull();
+    expect(bacaPerabot(ubah(PERABOT_CONTOH, 'titik_duduk.depan.x', 'a'))).toBeNull();
     expect(bacaPerabot(ubah(PERABOT_CONTOH, 'kursi.depan.jangkar.y', Number.NaN))).toBeNull();
   });
 });

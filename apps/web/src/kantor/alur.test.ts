@@ -1,41 +1,45 @@
 import { describe, expect, it } from 'vitest';
-import { KECEPATAN_PETAK, LABEL_STATUS, maju, mulai, pilih, selesaiKlip, type Rute } from './alur';
+import { KECEPATAN_PETAK, LABEL_STATUS, arahJalan, maju, mulai, pilih, selesaiKlip, urutanZ } from './alur';
 import { PERABOT_CONTOH } from './contoh';
+import { buatRute } from './tata';
 
-const rute: Rute = { awal: PERABOT_CONTOH.awal_petak, kursi: PERABOT_CONTOH.kursi_petak };
+const rute = buatRute(PERABOT_CONTOH, 'depan');
+
+describe('rute', () => {
+  it('kursi = meja + titik_duduk menurut arah; awal di kiri titik duduk', () => {
+    const r = buatRute(PERABOT_CONTOH, 'serong');
+    expect(r.kursi).toEqual({ x: r.meja.x + 0.3, y: r.meja.y - 0.4 });
+    expect(r.awal.x).toBeLessThan(r.kursi.x);
+  });
+});
 
 describe('alur Mage', () => {
-  it('mulai: jalan dari awal_petak', () => {
+  it('mulai: jalan dari titik awal, sprite serong tanpa cermin (bergerak ke kanan)', () => {
     const a = mulai(rute);
-    expect(a.status).toBe('jalan');
-    expect(a.posisi).toEqual(rute.awal);
+    expect(a).toMatchObject({ status: 'jalan', posisi: rute.awal, arahJalan: 'serong', hadapKiri: false });
   });
 
-  it('maju mendekati kursi sesuai kecepatan', () => {
+  it('maju mendekati titik duduk sesuai kecepatan', () => {
     const a = maju(rute, mulai(rute), 1);
     const jarak = Math.hypot(a.posisi.x - rute.awal.x, a.posisi.y - rute.awal.y);
     expect(jarak).toBeCloseTo(KECEPATAN_PETAK, 5);
     expect(a.status).toBe('jalan');
   });
 
-  it('sampai di kursi → duduk di kursi_petak', () => {
-    const a = maju(rute, mulai(rute), 100);
-    expect(a).toMatchObject({ status: 'duduk', posisi: rute.kursi });
+  it('sampai di titik duduk → duduk, posisi = meja', () => {
+    expect(maju(rute, mulai(rute), 100)).toMatchObject({ status: 'duduk', posisi: rute.meja });
   });
 
-  it('klip duduk selesai → mengetik; mengetik tetap mengetik', () => {
-    const duduk = pilih(rute, 'duduk');
-    const ketik = selesaiKlip(duduk);
+  it('klip duduk selesai → mengetik; mengetik tetap; jalan tidak berubah', () => {
+    const ketik = selesaiKlip(pilih(rute, 'duduk'));
     expect(ketik.status).toBe('mengetik');
     expect(selesaiKlip(ketik).status).toBe('mengetik');
     expect(selesaiKlip(mulai(rute)).status).toBe('jalan');
   });
 
-  it('klik Duduk/Mengetik saat jalan = langsung pindah ke kursi', () => {
-    const jalan = maju(rute, mulai(rute), 0.5);
-    expect(pilih(rute, 'duduk')).toMatchObject({ status: 'duduk', posisi: rute.kursi });
-    expect(pilih(rute, 'mengetik')).toMatchObject({ status: 'mengetik', posisi: rute.kursi });
-    expect(jalan.status).toBe('jalan');
+  it('klik Duduk/Mengetik saat jalan = langsung di meja', () => {
+    expect(pilih(rute, 'duduk')).toMatchObject({ status: 'duduk', posisi: rute.meja });
+    expect(pilih(rute, 'mengetik')).toMatchObject({ status: 'mengetik', posisi: rute.meja });
   });
 
   it('klik beruntun: gerakan terakhir yang dipakai', () => {
@@ -49,9 +53,22 @@ describe('alur Mage', () => {
     expect(maju(rute, d, 5)).toBe(d);
   });
 
-  it('jalan ke kiri → hadapKiri (cermin); ke kanan → tidak', () => {
-    expect(pilih({ awal: { x: 0.9, y: 0.9 }, kursi: rute.kursi }, 'jalan').hadapKiri).toBe(true);
-    expect(mulai(rute).hadapKiri).toBe(false);
+  it('jalan ke kiri → dicerminkan; bergerak turun → sprite depan', () => {
+    const kiri = { ...rute, awal: { x: rute.kursi.x + 2, y: rute.kursi.y } };
+    expect(pilih(kiri, 'jalan')).toMatchObject({ arahJalan: 'serong', hadapKiri: true });
+    expect(arahJalan(0, 1)).toBe('depan');
+    expect(arahJalan(1, 0.2)).toBe('serong');
+    expect(arahJalan(0, -1)).toBe('serong');
+  });
+
+  it('kedalaman: duduk = kursi < meja < Mage; jalan di belakang meja ikut y', () => {
+    const z = urutanZ(pilih(rute, 'duduk'), rute);
+    expect(z.kursi).toBeLessThan(z.meja);
+    expect(z.meja).toBeLessThan(z.mage);
+    const jalan = urutanZ(mulai(rute), rute);
+    expect(jalan.mage).toBeLessThan(jalan.meja);
+    const depanMeja = urutanZ({ ...mulai(rute), posisi: { x: 3, y: rute.meja.y + 1 } }, rute);
+    expect(depanMeja.mage).toBeGreaterThan(depanMeja.meja);
   });
 
   it('label status sesuai tabel plan', () => {

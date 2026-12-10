@@ -1,4 +1,4 @@
-import { ARAH, GERAKAN, type Arah, type ArahAtlas, type Atlas, type GambarPerabot, type Gerakan, type GerakanAtlas, type Perabot, type PerabotArah, type Titik } from '../types/sprite';
+import { ARAH, type UkuranFrame, GERAKAN, type Arah, type ArahAtlas, type Atlas, type GambarPerabot, type Gerakan, type GerakanAtlas, type Perabot, type PerabotArah, type Titik } from '../types/sprite';
 
 type Rekaman = Record<string, unknown>;
 
@@ -18,10 +18,21 @@ function teks(v: unknown): v is string {
   return typeof v === 'string' && v.length > 0;
 }
 
+function petak(v: unknown): Titik | null {
+  const r = rekaman(v);
+  if (!r || typeof r.x !== 'number' || typeof r.y !== 'number' || !Number.isFinite(r.x) || !Number.isFinite(r.y)) return null;
+  return { x: r.x, y: r.y };
+}
+
 function titik(v: unknown): Titik | null {
   const r = rekaman(v);
   if (!r || !pecahan(r.x) || !pecahan(r.y)) return null;
   return { x: r.x, y: r.y };
+}
+
+function ukuranFrame(v: unknown): UkuranFrame | null {
+  const r = rekaman(v);
+  return r && positif(r.w) && positif(r.h) ? { w: r.w, h: r.h } : null;
 }
 
 function arahAtlas(v: unknown): ArahAtlas | null {
@@ -34,18 +45,18 @@ function arahAtlas(v: unknown): ArahAtlas | null {
 function gerakanAtlas(v: unknown): GerakanAtlas | null {
   const r = rekaman(v);
   const arahMentah = rekaman(r?.arah);
-  if (!r || !arahMentah || !positif(r.fps) || typeof r.ulang !== 'boolean') return null;
+  const ukuran = ukuranFrame(r?.ukuran_frame);
+  if (!r || !arahMentah || !ukuran || !positif(r.fps) || typeof r.ulang !== 'boolean') return null;
   const depan = arahAtlas(arahMentah.depan);
   const serong = arahAtlas(arahMentah.serong);
-  return depan && serong ? { fps: r.fps, ulang: r.ulang, arah: { depan, serong } } : null;
+  return depan && serong ? { fps: r.fps, ulang: r.ulang, ukuran_frame: ukuran, arah: { depan, serong } } : null;
 }
 
 /** Membaca atlas.json sesuai kontrak; field kurang atau angka tidak valid → null. */
 export function bacaAtlas(data: unknown): Atlas | null {
   const r = rekaman(data);
-  const ukuran = rekaman(r?.ukuran_frame);
   const gerakanMentah = rekaman(r?.gerakan);
-  if (!r || !ukuran || !gerakanMentah || !positif(r.px_per_petak) || !positif(ukuran.w) || !positif(ukuran.h)) return null;
+  if (!r || !gerakanMentah || !positif(r.px_per_petak)) return null;
   const hasil: Partial<Record<Gerakan, GerakanAtlas>> = {};
   for (const nama of GERAKAN) {
     const g = gerakanAtlas(gerakanMentah[nama]);
@@ -54,7 +65,7 @@ export function bacaAtlas(data: unknown): Atlas | null {
   }
   const { jalan, duduk, mengetik } = hasil;
   if (!jalan || !duduk || !mengetik) return null;
-  return { px_per_petak: r.px_per_petak, ukuran_frame: { w: ukuran.w, h: ukuran.h }, gerakan: { jalan, duduk, mengetik } };
+  return { px_per_petak: r.px_per_petak, gerakan: { jalan, duduk, mengetik } };
 }
 
 function gambarPerabot(v: unknown): GambarPerabot | null {
@@ -82,7 +93,8 @@ export function bacaPerabot(data: unknown): Perabot | null {
   if (!r) return null;
   const meja = perabotArah(r.meja);
   const kursi = perabotArah(r.kursi);
-  const kursiPetak = titik(r.kursi_petak);
-  const awalPetak = titik(r.awal_petak);
-  return meja && kursi && kursiPetak && awalPetak ? { meja, kursi, kursi_petak: kursiPetak, awal_petak: awalPetak } : null;
+  const td = rekaman(r.titik_duduk);
+  const depan = petak(td?.depan);
+  const serong = petak(td?.serong);
+  return meja && kursi && depan && serong ? { meja, kursi, titik_duduk: { depan, serong } } : null;
 }

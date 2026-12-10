@@ -5,7 +5,7 @@ export type Gerakan = (typeof GERAKAN)[number];
 export const ARAH = ['depan', 'serong'] as const;
 export type Arah = (typeof ARAH)[number];
 
-/** Titik pada gambar, pecahan 0–1. */
+/** Titik: jangkar = pecahan 0–1 pada gambar; titik_duduk = petak (boleh negatif). */
 export interface Titik {
   x: number;
   y: number;
@@ -24,13 +24,13 @@ export interface ArahAtlas {
 
 export interface GerakanAtlas {
   fps: number;
+  ukuran_frame: UkuranFrame;
   ulang: boolean;
   arah: Record<Arah, ArahAtlas>;
 }
 
 export interface Atlas {
   px_per_petak: number;
-  ukuran_frame: UkuranFrame;
   gerakan: Record<Gerakan, GerakanAtlas>;
 }
 
@@ -44,6 +44,6 @@ export type PerabotArah = Record<Arah, GambarPerabot>;
 export interface Perabot {
   meja: PerabotArah;
   kursi: PerabotArah;
-  kursi_petak: Titik;
-  awal_petak: Titik;
+  /** Posisi kaki Mage saat mulai duduk, petak relatif terhadap posisi meja (y + = ke arah kamera). */
+  titik_duduk: Record<Arah, Titik>;
 }

@@ -1,0 +1,31 @@
+{
+ "px_per_petak": 128,
+ "gerakan": {
+  "mengetik": {
+   "fps": 10,
+   "ulang": true,
+   "ukuran_frame": {
+    "w": 512,
+    "h": 512
+   },
+   "arah": {
+    "depan": {
+     "gambar": "mengetik_depan.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    },
+    "serong": {
+     "gambar": "mengetik_serong.png",
+     "frame": 8,
+     "jangkar": {
+      "x": 0.5,
+      "y": 0.6865
+     }
+    }
+   }
+  }
+ }
+}

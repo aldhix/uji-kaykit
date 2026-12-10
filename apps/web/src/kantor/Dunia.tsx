@@ -2,10 +2,11 @@ import { extend, useTick } from '@pixi/react';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Arah, Gerakan } from '../types/sprite';
-import { maju, pilih, selesaiKlip, type Alur, type Rute } from './alur';
+import { maju, pilih, selesaiKlip, urutanZ, type Alur } from './alur';
 import { Karakter } from './Karakter';
 import type { SpriteSiap } from './muat';
-import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak, urutanKedalaman } from './proyeksi';
+import { LEBAR_PETAK_PX as L, keLayar, tinggiPetak } from './proyeksi';
+import { LANTAI_PETAK, buatRute } from './tata';
 
 extend({ Container, Graphics, Sprite });
 
@@ -30,7 +31,7 @@ interface Props {
 /** Isi dunia PixiJS: lantai, kursi, Mage, meja. Urutan kedalaman menurut y petak. */
 export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, penandaRef }: Props) {
   const { atlas, perabot } = sprite;
-  const rute: Rute = { awal: perabot.awal_petak, kursi: perabot.kursi_petak };
+  const rute = buatRute(perabot, arah);
   const ruteRef = useRef(rute);
   ruteRef.current = rute;
   const alurRef = useRef<Alur>(pilih(rute, 'jalan'));
@@ -46,7 +47,7 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
     const x = Math.round(p.x);
     const y = Math.round(p.y);
     w.position.set(x, y);
-    w.zIndex = urutanKedalaman(a.posisi.y);
+    w.zIndex = urutanZ(a, ruteRef.current).mage;
     penandaRef.current?.setAttribute('data-jangkar', `${x},${y}`);
   }, [penandaRef]);
 
@@ -76,15 +77,21 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
 
   const gambarLantai = useCallback((g: Graphics) => {
     g.clear();
-    g.rect(0, 0, L, tinggiPetak(L)).fill({ color: 0xd9c9a8 }).stroke({ width: 2, color: 0x8a7a5a });
+    const { w, h } = LANTAI_PETAK;
+    g.rect(0, 0, w * L, h * tinggiPetak(L)).fill({ color: 0xd9c9a8 });
+    for (let i = 0; i <= w; i++) g.moveTo(i * L, 0).lineTo(i * L, h * tinggiPetak(L));
+    for (let j = 0; j <= h; j++) g.moveTo(0, j * tinggiPetak(L)).lineTo(w * L, j * tinggiPetak(L));
+    g.stroke({ width: 1, color: 0x8a7a5a, alpha: 0.5 });
   }, []);
 
   const s = L / atlas.px_per_petak;
   const gerakan = atlas.gerakan[alur.status];
-  const info = gerakan.arah[arah];
-  const kursiPos = keLayar({ ...perabot.kursi_petak, z: 0 }, L);
-  const kx = Math.round(kursiPos.x);
-  const ky = Math.round(kursiPos.y);
+  const arahSprite = alur.status === 'jalan' ? alur.arahJalan : arah;
+  const info = gerakan.arah[arahSprite];
+  const mejaPos = keLayar({ ...rute.meja, z: 0 }, L);
+  const mx = Math.round(mejaPos.x);
+  const my = Math.round(mejaPos.y);
+  const z = urutanZ(alur, rute);
 
   return (
     <pixiContainer
@@ -97,15 +104,15 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
       <pixiSprite
         texture={sprite.kursi[arah]}
         anchor={perabot.kursi[arah].jangkar}
-        x={kx}
-        y={ky}
+        x={mx}
+        y={my}
         scale={s}
-        zIndex={urutanKedalaman(perabot.kursi_petak.y - 0.02)}
+        zIndex={z.kursi}
         roundPixels
       />
       <Karakter
-        key={`${alur.status}-${perintah.nomor}-${arah}`}
-        frame={sprite.frame[alur.status][arah]}
+        key={`${alur.status}-${perintah.nomor}-${arahSprite}`}
+        frame={sprite.frame[alur.status][arahSprite]}
         fps={gerakan.fps}
         ulang={gerakan.ulang}
         jangkar={info.jangkar}
@@ -117,10 +124,10 @@ export function Dunia({ sprite, perintah, arah, skala, layar, pusat, onStatus, p
       <pixiSprite
         texture={sprite.meja[arah]}
         anchor={perabot.meja[arah].jangkar}
-        x={kx}
-        y={ky}
+        x={mx}
+        y={my}
         scale={s}
-        zIndex={urutanKedalaman(perabot.kursi_petak.y + 0.02)}
+        zIndex={z.meja}
         roundPixels
       />
     </pixiContainer>
