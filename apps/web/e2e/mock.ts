@@ -3,6 +3,9 @@ import type { Page } from '@playwright/test';
 import { ATLAS_CONTOH, PERABOT_CONTOH } from '../src/kantor/contoh';
 import type { Atlas } from '../src/types/sprite';
 
+/** Batas tunggu sprite selesai dimuat: 18 sheet + WebGL perangkat lunak, terukur 5–11 detik saat 4 test paralel. */
+export const TUNGGU_MUAT = { timeout: 30_000 };
+
 // Peta CRC32 untuk penulis PNG kecil (tanpa dependensi).
 const TABEL = Array.from({ length: 256 }, (_, n) => {
   let c = n;

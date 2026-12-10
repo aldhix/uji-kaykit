@@ -28,7 +28,8 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions: { args: ARGS_WEBGL }, viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
-    command: `npm run dev -- --host 127.0.0.1 --port ${PORT} --strictPort`,
+    // --bypass-lock: dev server owner (5173) boleh tetap jalan saat test (Vite menolak server kedua tanpa ini)
+    command: `npm run dev -- --host 127.0.0.1 --port ${PORT} --strictPort --bypass-lock`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,
