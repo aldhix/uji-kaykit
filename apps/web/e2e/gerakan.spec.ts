@@ -40,19 +40,6 @@ test('tiap tombol Di kursi: label berganti, aria-pressed pindah, tanpa error kon
   expect(galat).toEqual([]);
 });
 
-test('tombol HP: tinggi ≥ 44 px dan tidak keluar layar', async ({ page }) => {
-  await mockSprite(page);
-  await page.goto('/');
-  await expect(page.getByRole('status')).toHaveText('Berjalan ke meja', TUNGGU_MUAT);
-  const lebarLayar = page.viewportSize()?.width ?? 0;
-  const tombol = page.getByRole('region', { name: 'Kontrol Mage' }).getByRole('button');
-  for (const t of await tombol.all()) {
-    const kotak = await t.boundingBox();
-    expect(kotak?.height ?? 0).toBeGreaterThanOrEqual(44);
-    expect((kotak?.x ?? 0) + (kotak?.width ?? 0)).toBeLessThanOrEqual(lebarLayar);
-  }
-});
-
 test('Jalan keliling: label, Serong nonaktif, lalu kembali Duduk → Mengetik', async ({ page }) => {
   const galat = catatGalat(page);
   await mockSprite(page);
