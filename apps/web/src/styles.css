@@ -5,5 +5,23 @@ html, body, #root { margin: 0; height: 100%; }
 .bar-atas { padding: 8px 16px; border-bottom: 1px solid #e5e7eb; }
 .bar-atas h1 { margin: 0; font-size: 1rem; }
 .area-kanvas { flex: 1; min-height: 0; position: relative; background: #f3f4f6; }
-.panel-tombol { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 16px; border-top: 1px solid #e5e7eb; min-height: 8px; }
 .pesan-gagal { position: absolute; left: 12px; right: 12px; bottom: 12px; margin: 0; padding: 8px 12px; border-radius: 8px; background: #fee2e2; color: #991b1b; font-size: 14px; }
+
+/* Panel kontrol: HP satu kolom, target sentuh >= 44 px */
+.panel-tombol { display: grid; gap: 10px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #e5e7eb; background: #fff; }
+.status-mage { margin: 0; font-size: 1rem; font-weight: 600; }
+.kelompok { display: flex; gap: 8px; align-items: stretch; }
+.kelompok-gerakan .tombol { flex: 1; }
+.baris-bawah { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.tombol { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 500; color: #1f2937; background: #fff; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; }
+.tombol:hover:not(:disabled) { background: #f3f4f6; }
+.tombol:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.tombol[aria-pressed='true'] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.tombol:disabled { opacity: 0.45; cursor: not-allowed; }
+.tombol-ikon { font-size: 1.25rem; padding: 0; }
+.nilai-zoom { min-width: 56px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) {
+  .panel-tombol { grid-template-columns: auto 1fr auto; align-items: center; }
+  .baris-bawah { display: contents; }
+  .kelompok-gerakan .tombol { flex: none; }
+}
