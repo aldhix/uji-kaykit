@@ -6,7 +6,9 @@ import struct
 KLIP = ("diam", "mengetik", "berpikir")
 KLIP_POSE = tuple(k for k in KLIP if k != "diam")
 AKAR = "Akar"
-OBJEK_WAJIB = ("desk_large", "monitor_kiri", "monitor_kanan", "keyboard", "chair_desk_B", "Mage_Body")  # nama dari desk-layout.json
+AWALAN_KARAKTER = "Karakter_"  # mesh karakter diberi nama umum (Knight_Body → Karakter_Body), web tidak bergantung karakter
+OBJEK_WAJIB = ("desk_large", "monitor_kiri", "monitor_kanan", "keyboard", "chair_desk_B",
+               AWALAN_KARAKTER + "Body")  # perabot: nama dari desk-layout.json
 BATAS_BYTE = 1024 * 1024
 FPS = 24
 

@@ -7,6 +7,7 @@ from scripts import layout
 
 CONTOH = {
     "tema": "pastel",
+    "karakter": "knight",
     "meja": {"model": "desk_large", "posisi": [0, 0, 0], "putar": 180},
     "kursi": {"model": "chair_desk_B", "posisi": [0, 0.85, 0], "putar": 0},
     "props": [
@@ -66,6 +67,56 @@ class TestBacaLayout(unittest.TestCase):
         hasil = layout.baca_layout(json.loads(p.read_text()))
         self.assertEqual(hasil["tema"], "pastel")
         self.assertEqual(hasil["meja"]["model"], "desk_large")
+
+
+class TestKarakter(unittest.TestCase):
+    def test_knight_helm_dipakai_jubah_dibuang_warna_asli(self):
+        k = layout.baca_layout(CONTOH)["karakter"]
+        self.assertEqual(k["nama"], "knight")
+        self.assertEqual(k["file"], "Knight.glb")
+        self.assertIn("Cape", k["buang"])
+        self.assertNotIn("Helmet", k["buang"])
+        self.assertIsNone(k["baju"])
+
+    def test_mage_tanpa_topi_baju_biru(self):
+        k = layout.baca_layout(ubah(lambda d: d.update(karakter="mage")))["karakter"]
+        self.assertEqual(k["file"], "Mage.glb")
+        self.assertIn("Hat", k["buang"])
+        self.assertIn("Cape", k["buang"])
+        self.assertEqual(k["baju"], "#2563EB")
+
+    def test_karakter_asing_ditolak_dengan_daftar_pilihan(self):
+        with self.assertRaisesRegex(ValueError, "ninja.*mage, knight"):
+            layout.baca_layout(ubah(lambda d: d.update(karakter="ninja")))
+
+    def test_karakter_wajib_ada(self):
+        with self.assertRaisesRegex(ValueError, "karakter"):
+            layout.baca_layout(ubah(lambda d: d.pop("karakter")))
+
+    def test_file_layout_proyek_memakai_knight(self):
+        p = Path(__file__).resolve().parents[1] / "data" / "desk-layout.json"
+        self.assertEqual(layout.baca_layout(json.loads(p.read_text()))["karakter"]["nama"], "knight")
+
+
+class TestTembus(unittest.TestCase):
+    KOTAK = (0, 0, 0, 1, 1, 1)
+
+    def test_titik_di_dalam_dihitung(self):
+        self.assertEqual(layout.hitung_tembus([(0.5, 0.5, 0.5), (2, 2, 2)], self.KOTAK), 1)
+
+    def test_titik_di_tepi_toleransi_tidak_dihitung(self):
+        self.assertEqual(layout.hitung_tembus([(0.005, 0.5, 0.5), (0.5, 0.5, 0.995)], self.KOTAK), 0)
+
+    def test_lapisan_permukaan_meja(self):
+        lapisan = layout.lapisan_atas((-1, -1, 0, 1, 1, 1.0))
+        self.assertEqual(lapisan, (-1, -1, 1.0 - layout.TEBAL_PERMUKAAN, 1, 1, 1.0))
+        self.assertEqual(layout.hitung_tembus([(0, 0, 0.5)], lapisan), 0)  # kaki di bawah meja boleh
+
+    def test_masalah_tembus_menyebut_objek(self):
+        hasil = layout.masalah_tembus({"monitor_kiri": 12, "desk_large": 0})
+        self.assertEqual(len(hasil), 1)
+        self.assertIn("monitor_kiri", hasil[0])
+        self.assertIn("12", hasil[0])
 
 
 class TestMasalahUkur(unittest.TestCase):

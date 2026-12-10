@@ -23,7 +23,7 @@ interface Props {
 /** Panel kontrol: status, gerakan (Di kursi), zoom, kamera. Semua tombol asli (bisa dipakai lewat keyboard). */
 export function PanelTombol({ siap, memuat, status, zoom, kamera, onGerakan, onZoom, onKamera }: Props) {
   return (
-    <section className="panel-tombol" aria-label="Kontrol Mage">
+    <section className="panel-tombol" aria-label="Kontrol karakter">
       {siap && (
         <p className="status-mage" role="status">
           {LABEL_STATUS[status]}

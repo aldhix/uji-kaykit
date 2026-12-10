@@ -53,8 +53,8 @@ class TestCekGlb(unittest.TestCase):
         self.assertEqual(glb.cek_glb(data), ["klip selebrasi tidak boleh ada"])
 
     def test_objek_kurang_dilaporkan(self):
-        data = buat_glb(list(glb.KLIP), ["Akar", *(o for o in glb.OBJEK_WAJIB if o != "Mage_Body")])
-        self.assertEqual(glb.cek_glb(data), ["objek Mage_Body tidak ada"])
+        data = buat_glb(list(glb.KLIP), ["Akar", *(o for o in glb.OBJEK_WAJIB if o != "Karakter_Body")])
+        self.assertEqual(glb.cek_glb(data), ["objek Karakter_Body tidak ada"])
 
     def test_akar_bukan_akar_dilaporkan(self):
         data = buat_glb(list(glb.KLIP), [*glb.OBJEK_WAJIB, "Akar"])
