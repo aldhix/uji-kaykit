@@ -22,3 +22,8 @@ export interface ModelSiap {
 }
 
 export type StatusMuat = { tahap: 'memuat' } | { tahap: 'siap'; model: ModelSiap } | { tahap: 'gagal' };
+
+/** Sisi kamera: depan = wajah Mage terlihat; belakang = kamera F04. */
+export type SisiKamera = 'depan' | 'belakang';
+export const KAMERA_AWAL: SisiKamera = 'depan';
+export const LABEL_KAMERA: Record<SisiKamera, string> = { depan: 'Kamera: Depan', belakang: 'Kamera: Belakang' };

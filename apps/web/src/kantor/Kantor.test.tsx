@@ -3,11 +3,11 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Group } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { StatusMuat } from '../types/model';
+import type { SisiKamera, StatusMuat } from '../types/model';
 import { PERINTAH_AWAL } from './alur';
 
 const h = vi.hoisted(() => ({
-  adegan: [] as { lepas: ReturnType<typeof vi.fn> }[],
+  adegan: [] as { lepas: ReturnType<typeof vi.fn>; aturKamera: ReturnType<typeof vi.fn> }[],
   gagalBuat: false,
   lepasRoda: vi.fn(),
   disconnect: vi.fn(),
@@ -18,6 +18,7 @@ vi.mock('./adegan3d', () => ({
     lepas = vi.fn();
     mainkan = vi.fn();
     aturZoom = vi.fn();
+    aturKamera = vi.fn();
     ukuranUlang = vi.fn();
     constructor() {
       if (h.gagalBuat) throw new Error('WebGL tidak tersedia');
@@ -49,7 +50,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('Kantor', () => {
   it('unmount: adegan dilepas 1×, ResizeObserver diputus, listener roda dilepas', () => {
     const akar = createRoot(document.createElement('div'));
-    act(() => akar.render(<Kantor muat={siap} perintah={PERINTAH_AWAL} zoom={1} onZoom={noop} onGagal={noop} />));
+    act(() => akar.render(<Kantor muat={siap} perintah={PERINTAH_AWAL} zoom={1} kamera="depan" onZoom={noop} onGagal={noop} />));
     expect(h.adegan).toHaveLength(1);
     act(() => akar.unmount());
     expect(h.adegan[0]?.lepas).toHaveBeenCalledTimes(1);
@@ -61,9 +62,21 @@ describe('Kantor', () => {
     h.gagalBuat = true;
     const onGagal = vi.fn();
     const akar = createRoot(document.createElement('div'));
-    act(() => akar.render(<Kantor muat={siap} perintah={PERINTAH_AWAL} zoom={1} onZoom={noop} onGagal={onGagal} />));
+    act(() => akar.render(<Kantor muat={siap} perintah={PERINTAH_AWAL} zoom={1} kamera="depan" onZoom={noop} onGagal={onGagal} />));
     expect(onGagal).toHaveBeenCalledTimes(1);
     expect(h.adegan).toHaveLength(0);
+    act(() => akar.unmount());
+  });
+
+  it('prop kamera berubah: aturKamera dipanggil, adegan tidak dibuat ulang', () => {
+    const akar = createRoot(document.createElement('div'));
+    const buat = (kamera: SisiKamera) => <Kantor muat={siap} perintah={PERINTAH_AWAL} zoom={1} kamera={kamera} onZoom={noop} onGagal={noop} />;
+    act(() => akar.render(buat('depan')));
+    expect(h.adegan[0]?.aturKamera).toHaveBeenLastCalledWith('depan');
+    act(() => akar.render(buat('belakang')));
+    expect(h.adegan).toHaveLength(1);
+    expect(h.adegan[0]?.aturKamera).toHaveBeenLastCalledWith('belakang');
+    expect(h.adegan[0]?.lepas).not.toHaveBeenCalled();
     act(() => akar.unmount());
   });
 });

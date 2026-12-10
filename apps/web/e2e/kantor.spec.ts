@@ -51,4 +51,30 @@ test('glb 404 → pesan gagal tampil, tombol gerakan nonaktif', async ({ page })
   await page.goto('/');
   await expect(page.getByRole('alert')).toHaveText('Model kantor gagal dimuat. Muat ulang halaman.');
   for (const n of ['Diam', 'Mengetik', 'Berpikir']) await expect(page.getByRole('button', { name: n, exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /^Kamera:/ })).toBeDisabled();
+});
+
+test('kamera: buka dari depan → Mengetik + zoom → ganti ke belakang (status dan zoom tetap) → klik cepat 3× berakhir Belakang', async ({ page }) => {
+  const galat = catatGalat(page);
+  await page.goto('/');
+  const kamera = page.getByRole('button', { name: /^Kamera:/ });
+  await expect(page.getByRole('status')).toHaveText('Duduk diam', TUNGGU);
+  await expect(kamera).toHaveText('Kamera: Depan');
+  await page.getByRole('button', { name: 'Mengetik' }).click();
+  await expect(page.getByRole('status')).toHaveText('Mengetik');
+  await page.screenshot({ path: 'e2e-screenshots/kamera-depan.png' });
+  await page.getByRole('button', { name: 'Perbesar' }).click();
+  await expect(page.getByTestId('nilai-zoom')).toHaveText('1,25×');
+
+  await kamera.click();
+  await expect(kamera).toHaveText('Kamera: Belakang');
+  await expect(page.getByRole('status')).toHaveText('Mengetik');
+  await expect(page.getByTestId('nilai-zoom')).toHaveText('1,25×');
+  await page.screenshot({ path: 'e2e-screenshots/kamera-belakang.png' });
+
+  await kamera.click();
+  await expect(kamera).toHaveText('Kamera: Depan');
+  await kamera.click({ clickCount: 3, delay: 0 });
+  await expect(kamera).toHaveText('Kamera: Belakang');
+  expect(galat).toEqual([]);
 });
