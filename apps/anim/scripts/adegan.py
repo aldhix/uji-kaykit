@@ -55,11 +55,20 @@ def warnai_baju(objek: list, hex_warna: str = BIRU_MANAJER) -> None:
             o.data.materials.append(mat)
 
 
-def pasang_aksi(armature, blend: Path, nama_aksi: str, frame: int = 1) -> None:
-    with bpy.data.libraries.load(str(blend)) as (src, dst):
-        dst.actions = [nama_aksi]
+def muat_klip(glb_animasi: Path) -> dict:
+    """Impor klip dari .glb Character Animations (sudah dipanggang ke 23 tulang), buang objek rig-nya.
+
+    Klip di .blend SOURCE digerakkan tulang kontrol IK dengan pose dasar berbeda → tidak dipakai langsung.
+    """
+    sebelum = set(bpy.data.actions)
+    for o in impor(glb_animasi):
+        bpy.data.objects.remove(o)
+    return {a.name: a for a in bpy.data.actions if a not in sebelum}
+
+
+def pasang_aksi(armature, aksi, frame: int = 1) -> None:
     armature.animation_data_create()
-    armature.animation_data.action = dst.actions[0]
+    armature.animation_data.action = aksi
     if armature.animation_data.action_suitable_slots:
         armature.animation_data.action_slot = armature.animation_data.action_suitable_slots[0]
     bpy.context.scene.frame_set(frame)

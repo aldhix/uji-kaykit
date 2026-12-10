@@ -1,17 +1,20 @@
 import { Application, extend } from '@pixi/react';
 import { Assets, Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { bacaJangkar, type Jangkar } from './jangkar';
 import { LEBAR_PETAK_PX, keLayar, tinggiPetak, urutanKedalaman } from './proyeksi';
 
 extend({ Container, Graphics, Sprite });
 
 const L = LEBAR_PETAK_PX;
 const URL_MEJA = '/sprites/meja.png';
+const URL_MEJA_JANGKAR = '/sprites/meja.json';
 
 /** Satu komponen PixiJS: satu petak lantai + sprite meja. Titik (0,0) petak = pusat dunia. */
 export function Kantor() {
   const wadah = useRef<HTMLDivElement>(null);
   const [mejaTekstur, setMejaTekstur] = useState<Texture | null>(null);
+  const [mejaJangkar, setMejaJangkar] = useState<Jangkar>({ x: 0.5, y: 1 });
   const [ukuran, setUkuran] = useState({ lebar: 0, tinggi: 0 });
 
   useEffect(() => {
@@ -25,8 +28,15 @@ export function Kantor() {
 
   useEffect(() => {
     let batal = false;
-    void Assets.load<Texture>(URL_MEJA).then((t) => {
-      if (!batal) setMejaTekstur(t);
+    void Promise.all([
+      Assets.load<Texture>(URL_MEJA),
+      fetch(URL_MEJA_JANGKAR)
+        .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
+        .catch(() => null),
+    ]).then(([t, j]) => {
+      if (batal) return;
+      setMejaJangkar(bacaJangkar(j));
+      setMejaTekstur(t);
     });
     return () => {
       batal = true;
@@ -48,7 +58,7 @@ export function Kantor() {
           {mejaTekstur && (
             <pixiSprite
               texture={mejaTekstur}
-              anchor={{ x: 0.5, y: 1 }}
+              anchor={mejaJangkar}
               x={tengah.x}
               y={tengah.y}
               zIndex={urutanKedalaman(0.5)}
