@@ -12,9 +12,7 @@ case "${1:-}" in
   ekstrak)   cd "$ANIM" && python3 -m scripts.ekstrak "$ASET" ;;
   cek)       "$BLENDER" -b --version | head -1; blender_py cek_kerangka.py ;;
   pratinjau) mkdir -p "$OUT/pratinjau"; blender_py pratinjau.py ;;
-  gerbang)   blender_py gerbang.py "${@:2}"
-             mkdir -p "$ROOT/apps/web/public/sprites" && cp -r "$OUT/sprites/." "$ROOT/apps/web/public/sprites/"
-             echo "Sprite disalin ke apps/web/public/sprites/"; cd "$ANIM" && python3 -m scripts.galeri "$OUT" ;;
+  gerbang)   blender_py gerbang.py "${@:2}"; cd "$ANIM" && python3 -m scripts.galeri "$OUT" ;;
   ekspor)    blender_py ekspor_glb.py ;;
   galeri)    cd "$ANIM" && python3 -m scripts.galeri "$OUT" ;;
   *) echo "Pemakaian: apps/anim/run.sh <ekstrak|cek|pratinjau|gerbang [gerakan…]|galeri|ekspor>" >&2; exit 2 ;;
