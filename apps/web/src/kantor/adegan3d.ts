@@ -52,6 +52,7 @@ export class Adegan3D {
 
   constructor(private readonly wadah: HTMLElement, private readonly model: ModelSiap) {
     this.renderer = new WebGLRenderer({ antialias: true });
+    try {
     this.renderer.setPixelRatio(window.devicePixelRatio || 1);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
@@ -76,8 +77,8 @@ export class Adegan3D {
     this.sisa.push(lantai.geometry, lantai.material as Material, matahari.shadow);
 
     this.kamera.up.copy(ATAS);
-    this.scene.add(model.scene);
-    model.scene.traverse((o) => {
+    this.scene.add(this.model.scene);
+    this.model.scene.traverse((o) => {
       if (o instanceof Mesh) {
         o.castShadow = true;
         o.receiveShadow = true;
@@ -86,10 +87,10 @@ export class Adegan3D {
     });
     this.isi = this.hitungIsi();
 
-    this.mixer = new AnimationMixer(model.scene);
+    this.mixer = new AnimationMixer(this.model.scene);
     const aksi = {} as Record<Gerakan, AnimationAction>;
     for (const g of GERAKAN) {
-      const klip = model.animations.find((a) => a.name === g);
+      const klip = this.model.animations.find((a) => a.name === g);
       if (!klip) throw new Error(`Klip ${g} tidak ada`);
       aksi[g] = this.mixer.clipAction(klip);
     }
@@ -97,6 +98,10 @@ export class Adegan3D {
 
     this.ukuranUlang();
     this.renderer.setAnimationLoop(() => this.gambar());
+    } catch (e) {
+      this.lepasRenderer();
+      throw e;
+    }
   }
 
   /** Batas isi di ruang kamera dari titik perabot (Mage tidak dihitung; diberi ruang kepala di atas). */
@@ -150,7 +155,14 @@ export class Adegan3D {
     this.renderer.render(this.scene, this.kamera);
   }
 
-  /** Hentikan loop, lepas model dari adegan, buang sumber daya GPU. */
+  private lepasRenderer(): void {
+    this.renderer.setAnimationLoop(null);
+    this.renderer.forceContextLoss();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+
+  /** Hentikan loop, lepas model dari adegan, buang renderer dan objek buatan sendiri. Geometri/material/tekstur model dibuang pemilik model (`useModel`). */
   lepas(): void {
     if (this.dilepas) return;
     this.dilepas = true;
@@ -158,14 +170,8 @@ export class Adegan3D {
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.model.scene);
     this.scene.remove(this.model.scene);
-    this.model.scene.traverse((o) => {
-      if (!(o instanceof Mesh)) return;
-      o.geometry.dispose();
-      for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
-    });
     for (const s of this.sisa) s.dispose();
     this.timer.dispose();
-    this.renderer.dispose();
-    this.renderer.domElement.remove();
+    this.lepasRenderer();
   }
 }

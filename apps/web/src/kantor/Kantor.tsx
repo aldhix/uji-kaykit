@@ -10,10 +10,12 @@ interface Props {
   zoom: number;
   /** Langkah zoom dari roda mouse (+1 perbesar, −1 perkecil). */
   onZoom: (arah: 1 | -1) => void;
+  /** Adegan 3D gagal dibuat (mis. WebGL tidak tersedia). */
+  onGagal: () => void;
 }
 
 /** Kanvas 3D kantor (three.js). Adegan dibuat saat model siap; semua listener, loop, dan renderer dilepas saat halaman ditinggal. */
-export function Kantor({ muat, perintah, zoom, onZoom }: Props) {
+export function Kantor({ muat, perintah, zoom, onZoom, onGagal }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const adegan = useRef<Adegan3D | null>(null);
   const model: ModelSiap | null = muat.tahap === 'siap' ? muat.model : null;
@@ -24,7 +26,13 @@ export function Kantor({ muat, perintah, zoom, onZoom }: Props) {
   useEffect(() => {
     const el = wadah.current;
     if (!el || !model) return;
-    const a = new Adegan3D(el, model);
+    let a: Adegan3D;
+    try {
+      a = new Adegan3D(el, model);
+    } catch {
+      onGagal();
+      return;
+    }
     adegan.current = a;
     a.aturZoom(terbaru.current.zoom);
     a.mainkan(terbaru.current.perintah.gerakan);
@@ -35,7 +43,7 @@ export function Kantor({ muat, perintah, zoom, onZoom }: Props) {
       a.lepas();
       adegan.current = null;
     };
-  }, [model]);
+  }, [model, onGagal]);
 
   useEffect(() => {
     adegan.current?.mainkan(perintah.gerakan);

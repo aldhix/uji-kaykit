@@ -23,7 +23,6 @@ test('alur utama: Duduk diam + kanvas → klik Mengetik → tinggalkan halaman t
   await page.getByRole('button', { name: 'Mengetik' }).click();
   await expect(status).toHaveText('Mengetik');
   await expect(page.getByRole('button', { name: 'Mengetik' })).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(1000); // beri waktu baur 0,3 detik selesai sebelum difoto (bukan penentu lulus)
   await page.screenshot({ path: `e2e-screenshots/kantor-${info.project.name}.png` });
   await page.goto('about:blank');
   await page.waitForLoadState();
