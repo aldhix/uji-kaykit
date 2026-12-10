@@ -49,3 +49,8 @@ class TestMejaKerja(unittest.TestCase):
         r = math.radians(40)
         self.assertAlmostEqual(x, -atlas.MAGE_DUDUK_Y * math.sin(r), places=4)
         self.assertAlmostEqual(y, -atlas.MAGE_DUDUK_Y * math.cos(r), places=4)
+
+
+class TestBatasSheet(unittest.TestCase):
+    def test_sheet_512_maks_8_frame(self):
+        self.assertEqual(atlas.LEBAR_SHEET_MAX // 512, 8)

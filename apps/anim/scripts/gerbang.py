@@ -198,7 +198,7 @@ def render_diam(arah: str) -> dict:
     s.arm.location.z = atlas.MAGE_ANGKAT_Z
     aksi = s.klip["Sit_Chair_Idle"]
     detik = (aksi.frame_range[1] - aksi.frame_range[0]) / FPS_BLENDER
-    n = max(N_FRAME, min(24, round(detik * 8)))  # ±8 fps, maks. 24 frame (kontrak)
+    n = min(round(detik * 8), atlas.LEBAR_SHEET_MAX // 512)  # sheet ≤ 4096 px (batas tekstur WebGL HP)
     berkas = []
     for i, f in enumerate(frame_klip(aksi, n, berulang=True)):
         pose_klip(s, aksi, f)

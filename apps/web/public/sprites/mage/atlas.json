@@ -96,7 +96,7 @@
    }
   },
   "diam": {
-   "fps": 6.7,
+   "fps": 2.2,
    "ulang": true,
    "ukuran_frame": {
     "w": 512,
@@ -105,7 +105,7 @@
    "arah": {
     "depan": {
      "gambar": "diam_depan.png",
-     "frame": 24,
+     "frame": 8,
      "jangkar": {
       "x": 0.5,
       "y": 0.6865
@@ -113,7 +113,7 @@
     },
     "serong": {
      "gambar": "diam_serong.png",
-     "frame": 24,
+     "frame": 8,
      "jangkar": {
       "x": 0.5,
       "y": 0.6865

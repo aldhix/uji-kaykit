@@ -10,6 +10,8 @@ KURSI_Y = 0.85
 MAGE_DUDUK_Y = KURSI_Y + 0.05 - 0.397  # pinggul klip Sit_Chair_* bergeser 0,397 ke belakang dari akar
 MAGE_ANGKAT_Z = 0.22
 
+LEBAR_SHEET_MAX = 4096  # batas tekstur WebGL umum di HP
+
 GERAKAN = ["jalan", "duduk", "mengetik", "diam", "berpikir", "angkat_tangan", "selebrasi"]
 # Putaran set (derajat Z). Mage menghadap kamera di 0; samping = hadap kanan layar (kiri = cermin di web).
 DERAJAT_ARAH = {"depan": 0, "serong": 40, "belakang": 180, "samping": 90}
