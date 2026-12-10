@@ -6,7 +6,7 @@ Tampilan dulu: tidak · Keputusan owner (2026-12-10, `setuju` AUDIT-2026-12-10):
 ## Kriteria terima
 - ☐ `run.sh gerbang` merender ulang semua sprite F01 + F02 dengan kamera X 55°/Z 45°, 512 px per petak (4×), frame dipotong rapat di sekitar Mage, sheet ≤ 8192 px; galeri + GIF ikut diperbarui.
 - ☐ Halaman `/`: 1 meja diagonal, monitor menghadap kamera, kursi di depan meja, Mage duduk membelakangi kamera; meja + Mage memenuhi ±80% layar laptop 1280×800 pada zoom 1×; kaki/kursi/meja tidak melayang.
-- ☐ Mage mulai sudah duduk (diam); urutan lapisan benar: meja < Mage < sandaran kursi (holdout kursi), tidak ada celah/melayang di dudukan.
+- ☐ Mage mulai sudah duduk (diam); urutan lapisan meja < kursi < Mage; sprite Mage dirender dengan holdout meja + kursi (bagian tertutup sandaran/meja terpotong), tidak ada celah/melayang di dudukan.
 - ☐ Tombol Depan/Serong hilang; 5 gerakan di meja tetap jalan (diam, mengetik, berpikir, angkat tangan, selebrasi).
 - ☐ Zoom: tombol − / + (0,5×–2×) dan roda mouse; pada 2× sprite tetap tajam (tidak buram).
 
@@ -24,8 +24,8 @@ Tampilan dulu: tidak · Keputusan owner (2026-12-10, `setuju` AUDIT-2026-12-10):
 - Roda mouse ke atas 2× → nilai zoom naik 0,5; tombol Depan/Serong tidak ada.
 
 ## Task
-1. anim (sesi utama): `kamera.py` proyeksi 55°/45° + jangkar umum, `adegan.py` kamera baru, `gerbang.py` set diputar 180° + objek meja saja diputar balik 180° di tengahnya (laci menghadap karakter, owner 2026-12-10) + holdout kursi (bukan meja), `atlas.py` 512 px/petak + sheet 8192, frame rapat + unittest; render semua.
-2. web (subagen `frontend`, paralel dgn 1, mock = kontrak): `proyeksi.ts`, `tata.ts` 1 meja diputar, `alur.ts` `urutanZ` (meja < Mage < kursi), `Dunia`/`Kantor` skala sprite, zoom roda, hapus arah dari panel/App, e2e.
+1. anim (sesi utama): `kamera.py` proyeksi 55°/45° + jangkar umum, `adegan.py` kamera baru, `gerbang.py` set diputar 180° + objek meja saja diputar balik 180° di tengahnya (laci menghadap karakter, owner 2026-12-10) + holdout meja + kursi, `atlas.py` 512 px/petak + sheet 8192, frame rapat + unittest; render semua.
+2. web (subagen `frontend`, paralel dgn 1, mock = kontrak): `proyeksi.ts`, `tata.ts` 1 meja + `urutanZ` (meja < kursi < Mage), `Dunia`/`Kantor` skala sprite, zoom roda, hapus arah dari panel/App, e2e.
 
 ## Kontrak data sprite (berubah dari F01/F02; file statis `public/sprites/`)
 Proyeksi petak → layar (px, 1 petak = L): `layarX = (x − y)·L·cos45°`, `layarY = (x + y)·L·sin45°·sin35° − z·L·cos35°`
