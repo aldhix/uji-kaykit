@@ -32,3 +32,19 @@ class TestGaleri(unittest.TestCase):
             galeri.tulis(out)
             self.assertIn("gif/diam_depan.gif", (out / "galeri.html").read_text())
             galeri.tulis(out)  # jalan ulang menimpa, tidak error
+
+    def test_pilihan_tema_berdampingan(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "tema").mkdir()
+            for t in ("cerah", "pastel"):
+                (out / "tema" / f"tema_{t}.png").write_bytes(b"\x89PNG")
+            galeri.tulis(out)
+            html = (out / "galeri.html").read_text()
+            self.assertIn("Pilihan tema", html)
+            self.assertLess(html.index("tema/tema_cerah.png"), html.index("tema/tema_pastel.png"))
+            self.assertIn("furniturebits_texture_alt_A.png", html)
+            self.assertIn("furniturebits_texture_alt_B.png", html)
+
+    def test_tanpa_folder_tema_tidak_ada_bagian_tema(self):
+        self.assertNotIn("Pilihan tema", galeri.buat_html({}, set(), ["diam"]))

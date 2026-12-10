@@ -59,3 +59,7 @@ AMBANG_BEDA = 6  # selisih kanal maksimum (0–255) yang masih dianggap sama (de
 def beda(penuh: tuple, latar: tuple) -> bool:
     """Piksel RGBA render penuh dipakai di sprite Mage bila salah satu kanal berbeda > AMBANG_BEDA."""
     return max(abs(a - b) for a, b in zip(penuh, latar)) > AMBANG_BEDA
+
+
+# Tema tekstur alternatif Furniture Bits Extra (Assets/textures/), dibandingkan di galeri; menunggu pilihan owner.
+TEMA = {"cerah": "furniturebits_texture_alt_A.png", "pastel": "furniturebits_texture_alt_B.png"}
