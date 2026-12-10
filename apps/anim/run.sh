@@ -14,7 +14,7 @@ case "${1:-}" in
   pratinjau) mkdir -p "$OUT/pratinjau"; blender_py pratinjau.py ;;
   gerbang)   blender_py gerbang.py "${@:2}"
              mkdir -p "$ROOT/apps/web/public/sprites" && cp -r "$OUT/sprites/." "$ROOT/apps/web/public/sprites/"
-             echo "Sprite disalin ke apps/web/public/sprites/" ;;
+             echo "Sprite disalin ke apps/web/public/sprites/"; cd "$ANIM" && python3 -m scripts.galeri "$OUT" ;;
   galeri)    cd "$ANIM" && python3 -m scripts.galeri "$OUT" ;;
   *) echo "Pemakaian: apps/anim/run.sh <ekstrak|cek|pratinjau|gerbang [gerakan…]|galeri>" >&2; exit 2 ;;
 esac

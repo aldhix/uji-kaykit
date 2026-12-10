@@ -27,7 +27,7 @@ FPS_BLENDER = 24
 # Meja kerja: karakter di belakang meja (+Y) menghadap kamera; layar monitor menghadap kursi.
 MEJA = [("desk", (0, 0, 0), 0), ("monitor", (0, -0.3, 1.0), 180), ("keyboard", (0, 0.45, 1.0), 180),
         ("mouse", (-0.6, 0.45, 1.0), 180)]
-KURSI = [("chair_desk_A", (0, atlas.KURSI_Y, 0), 0)]
+KURSI = [("chair_desk_B", (0, atlas.KURSI_Y, 0), 0)]
 TARGET_MEJA = (0, 0.4, 0.7)   # pusat bingkai 512 meja/kursi/Mage duduk
 TARGET_JALAN = (0, 0, 0.9)    # pusat bingkai 256 Mage berjalan
 

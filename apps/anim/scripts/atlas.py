@@ -4,7 +4,7 @@ import math
 
 from scripts import kamera
 
-# Tata letak meja kerja (satuan Blender = petak, pusat meja di 0,0; +Y menjauhi kamera).
+# Kursi chair_desk_B (biru; A oranye, dilarang PRD). Tata letak meja kerja (satuan Blender = petak, pusat meja di 0,0; +Y menjauhi kamera).
 # Kursi di belakang meja, Mage duduk menghadap kamera. Dudukan kursi 0,57 > tinggi duduk klip → Mage diangkat.
 KURSI_Y = 0.85
 MAGE_DUDUK_Y = KURSI_Y + 0.05 - 0.397  # pinggul klip Sit_Chair_* bergeser 0,397 ke belakang dari akar
