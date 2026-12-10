@@ -3,7 +3,7 @@ import type { Atlas, GerakanAtlas, Perabot } from '../types/sprite';
 
 // Angka jangkar = tiruan (nilai asli dari render).
 function gerakan(nama: string, fps: number): GerakanAtlas {
-  return { fps, ulang: true, ukuran_frame: { w: 1024, h: 1280 }, arah: { depan: { gambar: `${nama}_depan.png`, frame: 8, jangkar: { x: 0.5, y: 0.62 } } } };
+  return { fps, ulang: true, ukuran_frame: { w: 1024, h: 1536 }, arah: { depan: { gambar: `${nama}_depan.png`, frame: 8, jangkar: { x: 0.5, y: 0.62 } } } };
 }
 
 export const ATLAS_CONTOH: Atlas = {

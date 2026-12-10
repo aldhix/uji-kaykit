@@ -6,7 +6,8 @@ import { Dunia } from './Dunia';
 import type { SpriteSiap, StatusMuat } from './muat';
 import { LEBAR_PETAK_PX as L, keLayar } from './proyeksi';
 import { MEJA_PETAK } from './tata';
-import { arahRoda, gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
+import { pasangRodaZoom } from './roda';
+import { gabung, kotakSprite, skalaMuat, type Kotak } from './tampilan';
 
 interface Props {
   muat: StatusMuat;
@@ -47,17 +48,10 @@ export function Kantor({ muat, perintah, zoom, onZoom }: Props) {
     return () => amati.disconnect();
   }, []);
 
-  // Roda mouse = zoom satu langkah per event; passive: false agar halaman tidak ikut bergulir.
+  // Roda mouse / trackpad = zoom (roda.ts); dilepas saat halaman ditinggal.
   useEffect(() => {
     const el = wadah.current;
-    if (!el) return;
-    const roda = (e: WheelEvent) => {
-      e.preventDefault();
-      const arah = arahRoda(e.deltaY);
-      if (arah !== 0) onZoom(arah);
-    };
-    el.addEventListener('wheel', roda, { passive: false });
-    return () => el.removeEventListener('wheel', roda);
+    return el ? pasangRodaZoom(el, onZoom) : undefined;
   }, [onZoom]);
 
   const siap = muat.tahap === 'siap' ? muat.sprite : null;

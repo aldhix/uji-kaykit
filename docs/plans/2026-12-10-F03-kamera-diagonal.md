@@ -31,7 +31,10 @@ Tampilan dulu: tidak · Keputusan owner (2026-12-10, `setuju` AUDIT-2026-12-10):
 Proyeksi petak → layar (px, 1 petak = L): `layarX = (x − y)·L·cos45°`, `layarY = (x + y)·L·sin45°·sin35° − z·L·cos35°`
 (x kanan-bawah layar, y kiri-bawah layar = ke arah kamera, z naik).
 `atlas.json`: `px_per_petak: 512` (zoom 1× = skala muat layar ±0,55; zoom 2× ≈ 1:1).
-- Gerakan di meja (5: diam, mengetik, berpikir, angkat_tangan, selebrasi): `ukuran_frame` ±1024×1280 (rapat di kursi + Mage), `arah`: hanya `depan`. Meja/kursi: gambar diam terpisah (`perabot.json`).
-Contoh entri: `"mengetik": { "fps": 10, "ulang": true, "ukuran_frame": { "w": 1024, "h": 1280 }, "arah": { "depan": { "gambar": "mengetik_depan.png", "frame": 8, "jangkar": { "x": 0.5, "y": 0.62 } } } }`
+- Gerakan di meja (5: diam, mengetik, berpikir, angkat_tangan, selebrasi): `ukuran_frame` 1024×1536 (Mage + kursi; kursi memakai bingkai yang sama), `arah`: hanya `depan`. Meja/kursi: gambar diam terpisah (`perabot.json`).
+Contoh entri: `"mengetik": { "fps": 10, "ulang": true, "ukuran_frame": { "w": 1024, "h": 1536 }, "arah": { "depan": { "gambar": "mengetik_depan.png", "frame": 8, "jangkar": { "x": 0.5, "y": 0.62 } } } }`
 `perabot.json`: `meja`/`kursi` hanya kunci `depan` (`titik_duduk` dihapus), mis. `{ "meja": { "depan": { "gambar": "meja_depan.png", "jangkar": { "x": 0.5, "y": 0.62 } } }, "kursi": { … } }`
 Angka jangkar di contoh = tiruan; nilai asli dari render. Data tidak lengkap → `null` → pesan "Gagal memuat sprite." (sama seperti F01).
+
+## Catatan review (SARAN, belum dikerjakan)
+- Memori GPU ±360 MB (5 sheet 8192×1536 + mipmap): bingkai bisa dirapatkan ke ±1024×1300 (isi Mage y 111–1395) bila laptop grafis bawaan terasa berat.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arahRoda, gabung, kotakSprite, skalaMuat, teksZoom, ubahZoom } from './tampilan';
+import { gabung, kotakSprite, skalaMuat, teksZoom, ubahZoom } from './tampilan';
 
 describe('zoom', () => {
   it('batas 0,5×–2×', () => {
@@ -15,11 +15,6 @@ describe('zoom', () => {
 });
 
 describe('zoom roda mouse', () => {
-  it('arah roda: atas = +1, bawah = -1', () => {
-    expect(arahRoda(-100)).toBe(1);
-    expect(arahRoda(100)).toBe(-1);
-    expect(arahRoda(0)).toBe(0);
-  });
   it('roda beruntun cepat berhenti di batas 0,5× dan 2×', () => {
     let z = 1;
     for (let i = 0; i < 20; i++) z = ubahZoom(z, 1);

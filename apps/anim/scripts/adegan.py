@@ -91,6 +91,14 @@ def kamera_ortho(target: Vector, lebar_px: int, tinggi_px: int) -> None:
     sc.render.resolution_x, sc.render.resolution_y = lebar_px, tinggi_px
 
 
+def titik_di_gambar(titik: Vector) -> tuple[float, float]:
+    """Posisi titik dunia di gambar kamera aktif, pecahan 0–1 dari kiri-atas (sama dengan jangkar PixiJS)."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    co = world_to_camera_view(sc, sc.camera, titik)
+    return co.x, 1 - co.y
+
+
 def siapkan_render() -> None:
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"

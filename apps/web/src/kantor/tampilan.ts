@@ -37,11 +37,6 @@ export function gabung(kotak: Kotak[]): Kotak {
   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
 }
 
-/** Arah langkah zoom dari roda mouse: roda ke atas (deltaY < 0) = perbesar, ke bawah = perkecil; 0 = tidak ada. */
-export function arahRoda(deltaY: number): 1 | -1 | 0 {
-  return deltaY < 0 ? 1 : deltaY > 0 ? -1 : 0;
-}
-
 /** Skala otomatis (≤ 1): bingkai isi memenuhi ±`bagian` kanvas (bingkai punya tepi kosong → isi terlihat ±80%); tidak pernah membesar dari 1. */
 export function skalaMuat(layar: { lebar: number; tinggi: number }, isi: Kotak, bagian = 0.92): number {
   if (isi.w <= 0 || isi.h <= 0 || layar.lebar <= 0 || layar.tinggi <= 0) return 1;

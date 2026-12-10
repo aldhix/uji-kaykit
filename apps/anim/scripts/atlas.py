@@ -1,4 +1,4 @@
-"""Susun atlas.json + tata letak meja kerja (fungsi murni, tanpa bpy). Format = Kontrak data plan F01."""
+"""Susun atlas.json + tata letak meja kerja (fungsi murni, tanpa bpy). Format = Kontrak data plan F03."""
 import copy
 
 from scripts import kamera

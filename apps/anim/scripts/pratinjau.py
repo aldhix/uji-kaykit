@@ -14,7 +14,7 @@ ADV = EKSTRAK / "KayKit_Adventurers_2.0_FREE/Characters/gltf"
 RIG = EKSTRAK / "KayKit_Character_Animations_1.1_SOURCE/Animations/gltf/Rig_Medium/Rig_Medium_General.glb"
 FURN = EKSTRAK / "KayKit_Furniture_Bits_1.0_EXTRA/Assets/gltf"
 
-# Meja kerja: karakter duduk di belakang meja (+Y) menghadap kamera; layar monitor menghadap kursi.
+# Meja kerja pratinjau F00 (susunan lama, tidak diputar): kursi di +Y, layar monitor menghadap kursi.
 # Urutan dari kursi: keyboard + mouse (tangan kanan pegawai = −X), lalu monitor.
 MEJA = [("desk", (0, 0, 0), 0), ("monitor", (0, -0.3, 1.0), 180), ("keyboard", (0, 0.3, 1.0), 180),
         ("mouse", (-0.6, 0.3, 1.0), 180), ("chair_desk_A", (0, 1.2, 0), 0)]

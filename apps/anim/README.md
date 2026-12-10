@@ -9,7 +9,7 @@ Persiapan (sekali): Blender 5.3.1 di `~/blender/blender-5.3.1-linux-x64/` (path 
 |---|---|
 | `apps/anim/run.sh ekstrak` | ZIP `assets/kaykit/*.zip` → `assets/kaykit/ekstrak/` (sekali; jalan ulang dilewati) |
 | `apps/anim/run.sh cek` | versi Blender, cocok/tidak kerangka 6 karakter vs Rig_Medium, daftar klip |
-| `apps/anim/run.sh gerbang [diam mengetik berpikir angkat_tangan selebrasi]` | Mage duduk × depan/serong (tanpa jalan/transisi duduk) → `out/frame/`, `out/sprites/` (sheet + `atlas.json`, meja/kursi + `perabot.json`, disalin ke `apps/web/public/sprites/`), `out/gif/`, `out/waktu.md`, `out/galeri.html` |
+| `apps/anim/run.sh gerbang [diam mengetik berpikir angkat_tangan selebrasi]` | Mage duduk, kamera 55°/45°, 4× (tanpa jalan/transisi duduk) → `out/frame/`, `out/sprites/` (sheet + `atlas.json`, meja/kursi + `perabot.json`, disalin ke `apps/web/public/sprites/`), `out/gif/`, `out/waktu.md`, `out/galeri.html` |
 | `apps/anim/run.sh galeri` | tulis ulang `out/galeri.html` (buka: `cd out && python3 -m http.server`) |
 | `apps/anim/run.sh pratinjau` | `out/pratinjau/<Karakter>.png`, `meja.png`, `semua.png` |
 

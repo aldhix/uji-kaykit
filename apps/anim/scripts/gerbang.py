@@ -112,17 +112,33 @@ def render_latar(s: Set, gerakan: str, arah: str) -> Path:
 
 
 def render_frame(gerakan: str, arah: str, i: int, latar: Path) -> Path:
-    """Render penuh lalu buang piksel yang sama dengan latar (atlas.beda) → hanya bagian Mage yang terlihat."""
-    from PIL import Image, ImageChops, ImageFilter
     p = OUT / "frame" / f"{gerakan}_{arah}" / f"f{i:02d}.png"
     adegan.render(p)
+    matte(p, latar)
+    return p
+
+
+def matte(p: Path, latar: Path) -> None:
+    """Matte selisih (Workbench tanpa holdout): buang piksel render p yang sama dengan latar (atlas.beda).
+
+    Yang tersisa hanya bagian objek tambahan yang terlihat; bagian yang tertutup objek latar ikut terbuang.
+    """
+    from PIL import Image, ImageChops, ImageFilter
     penuh = Image.open(p).convert("RGBA")
     selisih = ImageChops.difference(penuh, Image.open(latar).convert("RGBA")).split()
     maks = functools.reduce(ImageChops.lighter, selisih)
     topeng = maks.point(lambda v: 255 if v > atlas.AMBANG_BEDA else 0)
     topeng = topeng.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))  # buang bintik derau ≤ 2 px
     Image.composite(penuh, Image.new("RGBA", penuh.size), topeng).save(p)
-    return p
+
+
+def jangkar_dicek(target: tuple, ukuran: tuple[int, int]) -> tuple[float, float]:
+    """Jangkar lantai dari rumus (kamera.py), dibandingkan dengan kamera Blender aktif; beda > 1 px → PERINGATAN."""
+    jx, jy = kamera.jangkar(target, LANTAI, *ukuran)
+    bx, by = adegan.titik_di_gambar(Vector(LANTAI))
+    if abs(jx - bx) * ukuran[0] > 1 or abs(jy - by) * ukuran[1] > 1:
+        print(f"PERINGATAN jangkar rumus ({jx:.4f}, {jy:.4f}) ≠ Blender ({bx:.4f}, {by:.4f})")
+    return jx, jy
 
 
 def cek_tepi(nama: str, gambar: list) -> None:
@@ -162,7 +178,7 @@ def siapkan_duduk(s: Set, gerakan: str, arah: str) -> Path:
 
 
 def jangkar_duduk() -> tuple[float, float]:
-    return kamera.jangkar(TARGET_DUDUK, LANTAI, *atlas.BINGKAI_MAGE)
+    return jangkar_dicek(TARGET_DUDUK, atlas.BINGKAI_MAGE)
 
 
 def render_pose(gerakan: str, arah: str) -> dict:
@@ -197,19 +213,27 @@ def render_diam(arah: str) -> dict:
 
 
 def render_perabot() -> None:
-    """Meja (bingkai besar) dan kursi (bingkai sama dengan Mage duduk), tanpa Mage."""
+    """Meja (bingkai besar, tanpa kursi) dan kursi (bingkai Mage; matte selisih (meja + kursi) − meja,
+    agar ujung kursi yang masuk ke bawah meja tidak menimpa tepi meja). Tanpa Mage."""
     from PIL import Image
     s = Set()
     isi = {"meja": {}, "kursi": {}}
-    bingkai = {"meja": (TARGET_MEJA, atlas.BINGKAI_MEJA, ("Kursi",)), "kursi": (TARGET_DUDUK, atlas.BINGKAI_MAGE, ("Meja",))}
     for arah, derajat in ARAH.items():
-        for nama, (target, ukuran, sembunyi) in bingkai.items():
-            s.atur(derajat, tampil_mage=False, sembunyi=sembunyi)
-            adegan.kamera_ortho(Vector(target), *ukuran)
-            p = SPRITES / f"{nama}_{arah}.png"
-            adegan.render(p)
+        s.atur(derajat, tampil_mage=False, sembunyi=("Kursi",))
+        adegan.kamera_ortho(Vector(TARGET_MEJA), *atlas.BINGKAI_MEJA)
+        p_meja = SPRITES / f"meja_{arah}.png"
+        adegan.render(p_meja)
+        j_meja = jangkar_dicek(TARGET_MEJA, atlas.BINGKAI_MEJA)
+        adegan.kamera_ortho(Vector(TARGET_DUDUK), *atlas.BINGKAI_MAGE)
+        p_latar = OUT / "frame" / f"kursi_{arah}" / "latar.png"
+        adegan.render(p_latar)  # meja saja, bingkai kursi
+        s.atur(derajat, tampil_mage=False)
+        p_kursi = SPRITES / f"kursi_{arah}.png"
+        adegan.render(p_kursi)  # meja + kursi
+        matte(p_kursi, p_latar)
+        j_kursi = jangkar_dicek(TARGET_DUDUK, atlas.BINGKAI_MAGE)
+        for nama, p, (jx, jy) in (("meja", p_meja, j_meja), ("kursi", p_kursi, j_kursi)):
             cek_tepi(p.stem, [Image.open(p).convert("RGBA")])
-            jx, jy = kamera.jangkar(target, LANTAI, *ukuran)
             isi[nama][arah] = {"gambar": p.name, "jangkar": {"x": round(jx, 4), "y": round(jy, 4)}}
     (SPRITES / "perabot.json").write_text(json.dumps(isi, indent=1))
 
